@@ -1,0 +1,36 @@
+.mode-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  display: grid;
+  place-items: center;
+  background: #24354a;
+  pointer-events: none;
+  visibility: hidden;
+}
+.mode-veil.is-leaving {
+  visibility: visible;
+  pointer-events: auto;
+  animation: mode-cover 320ms cubic-bezier(.56,0,.25,1) both;
+}
+.mode-mark {
+  display: block;
+  width: 54px;
+  height: 58px;
+  margin: 0 auto;
+  animation: mode-float 1.15s ease-in-out infinite alternate;
+}
+.mode-veil:not(.is-leaving) .mode-mark { animation: none; }
+.theme-2d .mode-veil { transform-origin: right center; }
+.theme-3d .mode-veil { transform-origin: left center; }
+@keyframes mode-cover {
+  from { opacity: 0; transform: scale(.78); border-radius: 50%; }
+  to { opacity: 1; transform: scale(1); border-radius: 0; }
+}
+@keyframes mode-float {
+  from { transform: translateY(4px) rotate(-6deg); }
+  to { transform: translateY(-5px) rotate(6deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mode-mark, .mode-veil.is-leaving { animation: none; }
+}

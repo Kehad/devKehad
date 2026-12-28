@@ -1,0 +1,57 @@
+// ==========================================================================
+// Awwwards-Caliber Design Tokens & Variables
+// ==========================================================================
+
+// Color Palette - Harbor Hero Theme & Kinetic Accents
+$color-bg-base: #20334b;
+$color-bg-surface: #24354a;
+$color-bg-elevated: #165c70;
+$color-bg-card: rgba(34, 54, 76, 0.75);
+
+$color-accent-gold: #ffbc62;
+$color-accent-teal: #168d97;
+$color-accent-coral: #ef5027;
+$color-accent-peach: #ffac65;
+$color-accent-rust: #c44322;
+$color-accent-orange: #ef5027;
+$color-accent-cream: #fff9e9;
+
+$color-text-primary: #fff9e9;
+$color-text-secondary: #c5dedf;
+$color-text-muted: #a8caca;
+$color-border: rgba(255, 255, 255, 0.08);
+$color-border-glow: rgba(239, 80, 39, 0.35);
+
+// Typography
+$font-display: 'Syne', system-ui, -apple-system, sans-serif;
+$font-serif: 'Instrument Serif', 'Playfair Display', Georgia, serif;
+$font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+$font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+// Easing Functions (GSAP & CSS aligned)
+$ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+$ease-in-out-expo: cubic-bezier(0.87, 0, 0.13, 1);
+$ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+// Radii
+$radius-xs: 4px;
+$radius-sm: 8px;
+$radius-md: 14px;
+$radius-lg: 20px;
+$radius-xl: 32px;
+$radius-full: 9999px;
+
+// Shadows & Glows
+$shadow-card: 0 20px 40px -15px rgba(0, 0, 0, 0.7);
+$shadow-glow-lime: 0 0 35px rgba(255, 165, 70, 0.3);
+$shadow-glow-blue: 0 0 35px rgba(22, 141, 151, 0.35);
+$shadow-glow-purple: 0 0 35px rgba(239, 80, 39, 0.4);
+
+// Layer Z-Indexes
+$z-noise: 999;
+$z-cursor: 9999;
+$z-curtain: 9000;
+$z-menu: 8000;
+$z-nav: 5000;
+$z-content: 10;
+$z-background: 0;

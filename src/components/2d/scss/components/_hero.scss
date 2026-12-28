@@ -1,0 +1,394 @@
+@use '../base/variables' as *;
+
+// ==========================================================================
+// Creative Coral Wireframe Hero Section (Faithful to Reference Image)
+// Modeled precisely after user reference: purple indicator, gradient name,
+// 3D wireframe waves, retained resume & social links, and bottom mouse cue.
+// ==========================================================================
+
+.hero-creative {
+  position: relative;
+  height: 200vh;
+  background: radial-gradient(circle at 88% 28%, #bdeae0 0%, #90dede 55%, #88dce0 100%);
+  color: #24354a;
+  padding: 0;
+
+  // Pure CSS Sticky track that stays locked in viewport while user scrolls through subtitles
+  // This does NOT mutate DOM or add pin-spacers, leaving #seo-geo (.pf) 100% intact!
+  &__track {
+    position: sticky;
+    position: -webkit-sticky;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+
+  // Background 3D Sinuous Parametric Coral Wave Canvas
+  &__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  // Content Container: positioned in upper-left quadrant matching user reference
+  &__container {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: clamp(6.5rem, 15vh, 9.5rem) clamp(2rem, 6.5vw, 6.5rem) 4rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    @media (max-width: 768px) {
+      padding: 5.5rem 1.25rem 3rem;
+    }
+
+    @media (max-width: 480px) {
+      padding: 4.75rem 1rem 2.5rem;
+    }
+  }
+
+  // Left Content Layout with Vertical Indicator
+  &__content {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.6rem;
+    max-width: 860px;
+
+    @media (max-width: 640px) {
+      gap: 1rem;
+    }
+  }
+
+  // Glowing Coral Dot & Vertical Accent Line (Exact reference match)
+  &__indicator {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 0.65rem; // Aligned with cap-height of "Hi, I'm"
+    flex-shrink: 0;
+
+    .indicator-dot {
+      width: 11px;
+      height: 11px;
+      background: #ef5027;
+      border-radius: 50%;
+      animation: indicatorGlow 2.5s infinite ease-in-out alternate;
+    }
+
+    .indicator-track {
+      position: relative;
+      width: 2px;
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: transparent;
+    }
+
+    .indicator-line {
+      width: 2px;
+      height: 85px;
+      background: linear-gradient(
+        to bottom,
+        #ffac65 0%,
+        #ef5027 60%,
+        #c44322 100%
+      );
+      box-shadow:
+        0 0 8px rgba(255, 172, 101, 0.6),
+        0 0 16px rgba(239, 80, 39, 0.35);
+      border-radius: 2px;
+      position: relative;
+      transition: height 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+
+      @media (max-width: 640px) {
+        height: 60px;
+      }
+    }
+  }
+
+  // Text & Actions Block
+  &__text-block {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__title {
+    font-family: $font-body;
+    font-size: clamp(2rem, 5.5vw, 3.6rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35em;
+
+    @media (max-width: 480px) {
+      font-size: clamp(1.75rem, 7.5vw, 2.3rem);
+    }
+
+    .greeting {
+      color: #24354a;
+      font-weight: 700;
+    }
+
+    .name-gradient {
+      color: #b33518;
+      font-weight: 700;
+      text-shadow: 0 3px 0 #fff1ce80;
+      -webkit-text-fill-color: initial;
+      background: none;
+    }
+
+    .type-cursor {
+      display: none;
+    }
+  }
+
+  &__subtitles {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    margin-top: 1.25rem;
+  }
+
+  &__subtitle,
+  .hero-section__subtitle {
+    font-family: $font-body;
+    font-size: clamp(1.15rem, 1.8vw, 1.45rem);
+    font-weight: 400;
+    color: #24354a;
+    margin: 0;
+    line-height: 1.42;
+    letter-spacing: -0.015em;
+    max-width: 32ch;
+    transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                max-height 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                margin 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+
+    // Initial state: hidden subtitles take ZERO space and are 100% invisible
+    &:not(.is-active) {
+      opacity: 0 !important;
+      max-height: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      pointer-events: none !important;
+      transform: translateY(10px) !important;
+      overflow: hidden !important;
+    }
+
+    &.is-active {
+      opacity: 0.85;
+      color: #283f53;
+      max-height: 120px;
+      overflow: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+      margin-top: 0.65rem;
+
+      &:first-child {
+        margin-top: 0;
+      }
+    }
+
+    &.is-current {
+      opacity: 1;
+      color: #24354a;
+      font-weight: 400;
+      max-height: 120px;
+      overflow: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+  }
+
+  // Retained Action Buttons & Social Links
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+    margin-top: 2rem;
+
+    @media (max-width: 640px) {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+  }
+
+  &__btns {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+
+    @media (max-width: 480px) {
+      width: 100%;
+      flex-direction: row;
+      gap: 0.65rem;
+    }
+  }
+
+  .btn-hero {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    padding: 0.85rem 1.65rem;
+    border-radius: 10px;
+    font-family: $font-body;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+
+    @media (max-width: 480px) {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      font-size: 0.85rem;
+      gap: 0.45rem;
+    }
+
+    &--resume {
+      background: #c53e1e;
+      color: white;
+      box-shadow: 0 4px #8e2d18;
+      &:hover { background: #ab3217; transform: translateY(-2px); }
+    }
+
+    &--hire {
+      background: #fff9e9;
+      box-shadow: 0 4px #d9bb90;
+      color: #24354a;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(10px);
+
+      &:hover {
+        background: #ffdfad;
+        border-color: rgba(255, 172, 101, 0.6);
+        color: #24354a;
+        transform: translateY(-2px);
+      }
+    }
+  }
+
+  &__socials {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+
+    .social-pill {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff9e9;
+      box-shadow: 0 3px #d9bb90;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #24354a;
+      text-decoration: none;
+      transition: all 0.3s ease;
+
+      &:hover {
+        background: rgba(239, 80, 39, 0.18);
+        border-color: rgba(255, 172, 101, 0.55);
+        color: #24354a;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 18px rgba(239, 80, 39, 0.35);
+      }
+    }
+  }
+
+  // Centered Bottom Mouse Scroll Indicator (Exact '0' shape from reference)
+  &__scroll {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+    z-index: 5;
+    opacity: 0.75;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+
+    &:hover {
+      opacity: 1;
+      transform: translateX(-50%) translateY(2px);
+    }
+
+    .mouse-pill {
+      width: 20px;
+      height: 34px;
+      border: 1.8px solid #24354a;
+      border-radius: 9999px;
+      display: flex;
+      justify-content: center;
+      padding-top: 6px;
+      background: transparent;
+
+      .mouse-wheel {
+        width: 2.5px;
+        height: 6px;
+        background: #c44322;
+        border-radius: 9999px;
+        box-shadow: 0 0 6px #ef5027;
+        animation: mouseWheel 2s infinite ease-in-out;
+      }
+    }
+  }
+}
+
+@keyframes indicatorGlow {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 10px #ef5027;
+  }
+  100% {
+    transform: scale(1.1);
+    box-shadow: 0 0 20px #ffac65, 0 0 35px rgba(239, 80, 39, 0.75);
+  }
+}
+
+@keyframes mouseWheel {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  60% {
+    transform: translateY(12px);
+    opacity: 0.2;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes blinkCursor {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}

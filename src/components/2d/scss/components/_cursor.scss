@@ -1,0 +1,129 @@
+@use '../base/variables' as *;
+
+// ==========================================================================
+// Awwwards Magnetic Trailing Cursor
+// ==========================================================================
+
+// Disable custom virtual cursor on touch / mobile devices
+@media (hover: none) or (pointer: coarse), (max-width: 768px) {
+  .custom-cursor {
+    display: none !important;
+  }
+}
+
+// Native cursor restored for instant 0ms hardware precision
+.theme-2d body {
+  cursor: default;
+}
+
+:where(.theme-2d) :is(a, button, [data-cursor], [data-magnetic], [role="button"]) {
+  cursor: pointer;
+}
+
+.custom-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none !important;
+  z-index: $z-cursor;
+  will-change: transform;
+
+  // 1. Sleek central accent dot (subtle, aligned with native cursor)
+  &__dot {
+    position: fixed;
+    top: -2px;
+    left: -2px;
+    width: 4px;
+    height: 4px;
+    background-color: $color-accent-gold;
+    border-radius: $radius-full;
+    pointer-events: none;
+    transition: opacity 0.15s ease, transform 0.2s $ease-spring;
+    opacity: 0.7;
+    z-index: 2;
+  }
+
+  // 2. High-performance trailing follower ring / pill (GPU accelerated, no backdrop-filter)
+  &__follower {
+    position: fixed;
+    top: -20px;
+    left: -20px;
+    width: 40px;
+    height: 40px;
+    border: 1.5px solid rgba(255, 165, 70, 0.55);
+    background: rgba(255, 165, 70, 0.03);
+    border-radius: $radius-full;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    transition: width 0.25s $ease-out-expo, 
+                height 0.25s $ease-out-expo, 
+                top 0.25s $ease-out-expo,
+                left 0.25s $ease-out-expo,
+                border-color 0.2s ease, 
+                background-color 0.2s ease,
+                box-shadow 0.2s ease,
+                border-radius 0.25s $ease-out-expo;
+    box-shadow: 0 0 14px rgba(255, 165, 70, 0.12);
+    z-index: 1;
+
+    // Inner contextual text pill
+    .cursor-label {
+      font-family: $font-mono;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: $color-bg-base;
+      opacity: 0;
+      transform: scale(0.6);
+      transition: opacity 0.2s ease, transform 0.25s $ease-spring;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+  }
+
+  // State: Hovering Link / Button (graceful expansion)
+  &--hover &__follower {
+    width: 52px;
+    height: 52px;
+    top: -26px;
+    left: -26px;
+    background: rgba(255, 165, 70, 0.12);
+    border-color: $color-accent-gold;
+    box-shadow: $shadow-glow-lime;
+  }
+
+  &--hover &__dot {
+    transform: scale(0);
+    opacity: 0;
+  }
+
+  // State: Active contextual badge (e.g. "VIEW", "EXPLORE", "DRAG")
+  &--badge &__follower {
+    width: 80px;
+    height: 80px;
+    top: -40px;
+    left: -40px;
+    background-color: $color-accent-gold;
+    border-color: transparent;
+    box-shadow: 0 0 32px rgba(255, 165, 70, 0.5);
+
+    .cursor-label {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  &--badge &__dot {
+    opacity: 0;
+    transform: scale(0);
+  }
+
+  // State: Mouse down click
+  &--clicking &__follower {
+    transform: scale(0.85);
+  }
+}
+

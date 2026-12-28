@@ -1,0 +1,58 @@
+// ==========================================================================
+// Main SCSS Entry Point - Awwwards Motion Architecture
+// ==========================================================================
+
+// Base Tokens & Layout
+@use 'base/variables' as *;
+@use 'base/reset';
+@use 'base/typography';
+@use 'base/noise';
+
+// Components & Interactive Modules
+@use 'components/cursor';
+@use 'components/transition';
+@use 'components/navbar';
+@use 'components/hero';
+@use 'components/neighborhood';
+@use 'components/keyboard';
+@use 'components/experience';
+@use 'components/seogeo';
+@use 'components/button';
+@use 'components/badge';
+@use 'components/footer';
+@use 'components/spotify';
+
+// Global Canvas / Scroll Container
+.theme-2d body {
+  background-color: $color-bg-base;
+  color: $color-text-primary;
+  overflow-x: hidden;
+}
+
+// Keep decorative glows inside the mobile viewport so fixed controls stay on screen.
+// Clip instead of creating another scroll container around the sticky sections.
+@media (max-width: 900px) {
+  html.theme-2d { overflow-x: clip; }
+  .theme-2d body { position: relative; overflow-x: clip; }
+}
+
+// Lenis smooth scroll container rules
+html.theme-2d.lenis, html.theme-2d.lenis body {
+  height: auto;
+}
+
+.theme-2d.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.theme-2d.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.theme-2d.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.theme-2d.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}

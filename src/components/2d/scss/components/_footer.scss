@@ -1,0 +1,258 @@
+@use '../base/variables' as *;
+
+// ==========================================================================
+// Footer Section: Harbor Identity & Motion Architecture
+// Reusing Hero section background pattern, ambient radial glow, and typography
+// ==========================================================================
+
+.footer {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 100%, #165c70 0%, #24354a 65%, #20334b 100%);
+  border-top: 1px solid rgba(239, 80, 39, 0.18);
+  padding: 6rem 2rem 4rem;
+  color: #ffffff;
+  z-index: 3;
+
+  @media (max-width: 768px) {
+    padding: 4rem 1.25rem 2.5rem;
+  }
+
+  &__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  &__glow {
+    position: absolute;
+    bottom: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 900px;
+    height: 450px;
+    background: radial-gradient(ellipse at center, rgba(239, 80, 39, 0.16) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 1;
+    transition: opacity 1s ease, transform 1s ease;
+  }
+
+  &__container {
+    position: relative;
+    z-index: 2;
+    max-width: 1440px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4.5rem;
+
+    @media (max-width: 768px) {
+      gap: 3rem;
+    }
+  }
+
+  &__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 3rem;
+
+    @media (max-width: 640px) {
+      gap: 2.25rem;
+    }
+  }
+
+  &__brand-block {
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+
+    @media (max-width: 640px) {
+      gap: 0.85rem;
+    }
+  }
+
+  &__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+    color: #ffffff;
+    font-family: $font-display;
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    width: fit-content;
+
+    @media (max-width: 480px) {
+      font-size: 1.45rem;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      background: #ffac65;
+      border-radius: 50%;
+      box-shadow: 0 0 14px #ef5027;
+    }
+
+    .brand-name {
+      background: linear-gradient(135deg, #ffffff 0%, #ffdfad 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+  }
+
+  &__tagline {
+    font-family: $font-body;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #c5dedf;
+
+    @media (max-width: 480px) {
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+  }
+
+  &__nav {
+    display: flex;
+    gap: 4rem;
+    flex-wrap: wrap;
+
+    @media (max-width: 640px) {
+      gap: 2.5rem;
+    }
+
+    @media (max-width: 480px) {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem 1.25rem;
+      width: 100%;
+    }
+  }
+
+  &__col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+
+    &-title {
+      font-family: $font-mono;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #ffac65;
+      margin-bottom: 0.4rem;
+    }
+  }
+
+  &__link {
+    font-family: $font-body;
+    font-size: 0.95rem;
+    color: #cbd5e1;
+    text-decoration: none;
+    transition: all 0.25s ease;
+    width: fit-content;
+
+    &:hover {
+      color: #ffffff;
+      transform: translateX(4px);
+      text-shadow: 0 0 12px rgba(255, 172, 101, 0.6);
+    }
+  }
+
+  &__bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    font-family: $font-mono;
+    font-size: 0.8125rem;
+    color: #a8caca;
+
+    @media (max-width: 640px) {
+      flex-direction: column-reverse;
+      align-items: flex-start;
+      gap: 1.25rem;
+      padding-top: 1.5rem;
+    }
+  }
+
+  &__copy {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    align-items: center;
+
+    @media (max-width: 640px) {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+    }
+  }
+
+  &__location {
+    color: #ef5027;
+    position: relative;
+    padding-left: 1.25rem;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 6px;
+      height: 6px;
+      background: #ffac65;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #ef5027;
+    }
+  }
+
+  &__back-to-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 0.6rem 1.15rem;
+    border-radius: $radius-full;
+    font-family: $font-mono;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #cbd5e1;
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+
+    svg {
+      transition: transform 0.3s ease;
+    }
+
+    &:hover {
+      background: rgba(239, 80, 39, 0.15);
+      border-color: rgba(255, 172, 101, 0.5);
+      color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 20px rgba(239, 80, 39, 0.3);
+
+      svg {
+        transform: translateY(-2px);
+      }
+    }
+  }
+}
