@@ -22,13 +22,13 @@ export default function SkillsKeyboard() {
             </div>
             <div className="keyboard-grid" id="keyboardGrid">
               {keyboardGrid.map(([id, label, icon, color, speech]) => (
-                  <button key={id} type="button" data-id={id} data-label={label} data-say={speech || label}
-                    className="keycap" aria-label={label} title={label}>
-                    <svg viewBox="0 0 24 24" aria-hidden="true" width="32" height="32" fill={color}>
-                      <path d={icon.path} />
-                    </svg>
-                    <span>{label}</span>
-                  </button>
+                <button key={id} type="button" data-id={id} data-label={label} data-say={speech || label}
+                  className="keycap" aria-label={label} title={label}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" width="32" height="32" fill={color}>
+                    <path d={icon.path} />
+                  </svg>
+                  <span>{label}</span>
+                </button>
               ))}
               <button className="keycap keycap--voice" type="button" aria-label="Skill pronunciation"
                 aria-pressed="true" title="Toggle pronunciation" data-id="voice">

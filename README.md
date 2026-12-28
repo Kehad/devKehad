@@ -1,6 +1,6 @@
 # Kehad portfolio
 
-Run `npm ci` and `npm run dev` from this directory. Use the local URL printed by Next.js.
+Use Node 22.13+ for the SQLite-backed giveaway. Run `npm ci` and `npm run dev` from this directory. Use the local URL printed by Next.js.
 For a production check, run `npm run build`, `npm run check:routes`, then `npm start`.
 
 | Path | Entry point | Styles |
@@ -34,3 +34,13 @@ The script uses a fresh Chrome profile, a 390 × 844 viewport at 2× device scal
 `.bench/local.json`. Scene readiness measures the first frame signal. The movement
 rate samples browser animation callbacks for eight seconds after choosing the explorer.
 Repeat on an idle machine and check on real phones for GPU and thermal behavior.
+
+## Skills and giveaway
+
+- The keyboard at `/#skills` uses the device's English speech synthesis. The speaker key mutes speech and clicks. Enter opens Projects.
+- At `/#giveaway` the server checks all three games when someone presses Finish quest. Each attempt lasts 30 minutes. The first five correct finishes win in database submission order. Each normalized number and winning browser session gets at most one place.
+- Nigerian mobile numbers can use the local format. International numbers need a country code. There is no SMS verification. Check the WhatsApp sender against the winning number and code before awarding a prize.
+- The winner opens a prefilled message and presses Send in WhatsApp. The server records the win even if they leave before sending. That browser can reopen its link for seven days if cookies are retained.
+- Use one Node deployment with a persistent, private, writable disk. Set `GIVEAWAY_DB` to a persistent file outside the public directory. The default is `.data/giveaway.sqlite`. Ephemeral storage or replicas with separate files cannot maintain a single winners list.
+- On the server, run `node --env-file-if-exists=.env.local scripts/giveaway-winners.mjs` in a private terminal to check ranks, phone numbers, reference codes and UTC finish times. Keep these records private and delete them when prize fulfillment is complete. For a new giveaway, configure a new database path and restart the site.
+- After `npm run build`, run `node scripts/check-giveaway.mjs` for a concurrency test with a temporary database and synthetic entries.

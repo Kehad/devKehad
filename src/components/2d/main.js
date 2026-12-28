@@ -9,7 +9,6 @@ import Lenis from 'lenis';
 import { creerReleve } from './scripts/releve.js';
 import { seoGeoSteps } from './data/seoGeoSteps.js';
 import { initExperienceShowcase } from './scripts/experience.js';
-import { keyboardGrid } from './data/skillsData.js';
 import { initSpotifyWidget } from './scripts/spotifyWidget.js';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -1347,230 +1346,119 @@ const initSectionWaveCanvas = (canvasId, options = {}) => {
 };
 
 // ==========================================================================
-// 10. Interactive 3D Mechanical Keyboard Toolchain Architecture
-// Exact implementation matching user Keyboard3d component:
-// Web Audio mechanical switch audio, drop-shadow glows, tinted SimpleIcons,
-// and realistic spring-damped key depression.
-// ==========================================================================
-const playKeySound = () => {
-  try {
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContext) return;
-
-    const audioCtx = new AudioContext();
-    const oscillator = audioCtx.createOscillator();
-    const gainNode = audioCtx.createGain();
-
-    // Soft mechanical click sound profile
-    oscillator.type = 'triangle';
-    oscillator.frequency.setValueAtTime(300, audioCtx.currentTime);
-    oscillator.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.05);
-
-    gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
-
-    oscillator.connect(gainNode);
-    gainNode.connect(audioCtx.destination);
-
-    oscillator.start();
-    oscillator.stop(audioCtx.currentTime + 0.05);
-  } catch (e) {
-    // Audio context may be restricted before first gesture; safely ignore
-  }
-};
-
+// Skill names are visible even on devices without an installed speech voice.
 const initKeyboard3d = () => {
-  const container = document.getElementById('keyboardGrid');
-  const screenText = document.getElementById('keyboardScreenText');
-  const chassis = document.getElementById('keyboard3d');
+  const grid = document.getElementById('keyboardGrid');
+  const screen = document.getElementById('keyboardScreenText');
+  const status = document.getElementById('speechStatus');
+  if (!grid || !screen || !status) return;
 
-  if (!container || !screenText) return;
+  const voice = grid.querySelector('[data-id="voice"]');
+  const synth = window.speechSynthesis;
+  let enabled = Boolean(synth && window.SpeechSynthesisUtterance);
+  let current;
+  let audio;
+  let selected = 'Pick a key';
 
-  // Render Keyboard Rows & Keycaps from user data
-  container.innerHTML = keyboardGrid
-    .map((row) => {
-      const keysHtml = row
-        .map((k) => {
-          const colClass = k.colSpan === 2 ? 'keycap--col-2' : '';
-          const emptyClass = k.empty ? 'keycap--empty' : '';
-          const accentClass = k.accent ? 'keycap--accent' : 'keycap--default';
+  function clickSound() {
+    if (!enabled) return;
+    try {
+      const Context = window.AudioContext || window.webkitAudioContext;
+      if (!Context) return;
+      audio ??= new Context();
+      const click = audio.createOscillator();
+      const gain = audio.createGain();
+      const t = audio.currentTime;
+      click.type = 'triangle';
+      click.frequency.setValueAtTime(410, t);
+      click.frequency.exponentialRampToValueAtTime(95, t + .04);
+      gain.gain.setValueAtTime(.08, t);
+      gain.gain.exponentialRampToValueAtTime(.001, t + .04);
+      click.connect(gain).connect(audio.destination);
+      click.start(t);
+      click.stop(t + .04);
+    } catch { /* Speech can still work without Web Audio. */ }
+  }
 
-          const shadowColor = k.accent ? '#4c0519' : '#06070a';
-          const innerShadow = k.accent
-            ? 'inset 0px 2px 2px rgba(255,255,255,0.4), inset 0px -4px 8px rgba(0,0,0,0.3)'
-            : 'inset 0px 2px 2px rgba(255,255,255,0.08), inset 0px -4px 8px rgba(0,0,0,0.6)';
+  function stopSpeech() {
+    if (!current) return;
+    current = null;
+    synth.cancel();
+  }
 
-          const glowHtml = !k.empty
-            ? `<div class="keycap__glow" style="box-shadow: 0 0 20px #${k.color}30, inset 0 0 15px #${k.color}20;"></div>`
-            : '';
+  function speak(text) {
+    if (!enabled) return;
+    stopSpeech();
+    try {
+      const phrase = new SpeechSynthesisUtterance(text);
+      phrase.lang = 'en-US';
+      phrase.rate = .93;
+      phrase.onend = () => { if (current === phrase) current = null; };
+      phrase.onerror = () => {
+        if (current !== phrase) return;
+        current = null;
+        status.textContent = 'Speech unavailable. Check your device\u2019s English voice settings.';
+      };
+      current = phrase;
+      status.textContent = '';
+      synth.speak(phrase);
+    } catch {
+      current = null;
+      status.textContent = 'Speech is unavailable on this device.';
+    }
+  }
 
-          const contentHtml = k.icon
-            ? `<img 
-                 src="https://cdn.simpleicons.org/${k.icon}/${k.color}" 
-                 alt="${k.label}" 
-                 loading="lazy" 
-                 class="keycap__icon" 
-                 style="filter: drop-shadow(0 0 10px #${k.color}80);"
-                 onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline';" 
-               />
-               <span class="keycap__label" style="display:none; color: #${k.color}; text-shadow: 0 0 10px #${k.color}80;">${k.label}</span>`
-            : `<span 
-                 class="keycap__label" 
-                 style="color: ${k.accent ? '#fff' : `#${k.color}`}; text-shadow: ${k.accent ? '0 0 10px rgba(255,255,255,0.6)' : `0 0 10px #${k.color}80`};"
-               >
-                 ${k.label}
-               </span>`;
-
-          return `
-            <div
-              class="keycap ${colClass} ${emptyClass} ${accentClass}"
-              data-id="${k.id}"
-              data-label="${k.label}"
-              style="--shadow-color: ${shadowColor}; --inner-shadow: ${innerShadow};"
-            >
-              ${glowHtml}
-              ${contentHtml}
-            </div>
-          `;
-        })
-        .join('');
-
-      return `<div class="keyboard-row keyboard-grid__row">${keysHtml}</div>`;
-    })
-    .join('');
-
-  // Interactive Switch Event Handlers matching user React code
-  const keycaps = container.querySelectorAll('.keycap:not(.keycap--empty)');
-  keycaps.forEach((keycap) => {
-    const keyId = keycap.getAttribute('data-id');
-    const label = keycap.getAttribute('data-label');
-
-    keycap.addEventListener('mouseenter', () => {
-      playKeySound();
-      if (label) {
-        screenText.textContent = keyId.toUpperCase();
-      }
+  if (!enabled) {
+    voice.disabled = true;
+    voice.setAttribute('aria-pressed', 'false');
+    status.textContent = 'Speech is unavailable in this browser.';
+  }
+  voice.addEventListener('click', () => {
+    enabled = !enabled;
+    voice.setAttribute('aria-pressed', String(enabled));
+    status.textContent = enabled ? 'Pronunciation on' : 'Pronunciation off';
+    if (!enabled) stopSpeech();
+    else clickSound();
+  });
+  window.addEventListener('pagehide', stopSpeech);
+  grid.querySelectorAll('[data-say]').forEach(key => {
+    const { label, say, id } = key.dataset;
+    const preview = () => { screen.textContent = label; };
+    const restore = () => { screen.textContent = selected; };
+    key.addEventListener('focus', preview);
+    key.addEventListener('blur', restore);
+    key.addEventListener('pointerenter', event => {
+      preview();
+      if (event.pointerType === 'mouse' && audio) clickSound();
     });
-
-    keycap.addEventListener('mouseleave', () => {
-      screenText.textContent = 'WELCOME';
-    });
-
-    keycap.addEventListener('click', () => {
-      playKeySound();
-      if (keyId === 'enter') {
-        const projEl = document.getElementById('seo-geo');
-        if (projEl) {
-          projEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
+    key.addEventListener('pointerleave', restore);
+    key.addEventListener('click', () => {
+      selected = label;
+      preview();
+      grid.querySelector('.is-selected')?.classList.remove('is-selected');
+      key.classList.add('is-selected');
+      clickSound();
+      speak(say);
+      if (id === 'enter') {
+        document.getElementById('seo-geo')?.scrollIntoView({
+          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+          block: 'start',
+        });
       }
     });
   });
-
-  // Desktop Hover Transitions matching user React code:
-  // onMouseEnter: rotateX(50deg) rotateZ(-30deg) scale(1.03)
-  // onMouseLeave: rotateX(55deg) rotateZ(-35deg) scale(1.0)
-  if (chassis && window.matchMedia('(min-width: 1024px)').matches) {
-    chassis.addEventListener('mouseenter', () => {
-      chassis.style.transform = 'rotateX(50deg) rotateZ(-30deg) scale(1.03)';
-    });
-
-    chassis.addEventListener('mouseleave', () => {
-      chassis.style.transform = 'rotateX(55deg) rotateZ(-35deg) scale(1.0)';
-    });
-  }
 };
 
-// ==========================================================================
-// 11. Section Unique Animations: Skills Section (#skills)
-// Animation: Scroll-Triggered 3D Subtle Zoom & Mechanical Switch Cascade Stagger
-// ==========================================================================
 const initSkillsScrollAnimation = () => {
-  const section = document.getElementById('skills');
-  if (!section) return;
-
-  // Initialize matching wave canvas
-  initSectionWaveCanvas('skillsWavesCanvas', { numLines: 36, baseYOffset: 0.45 });
-
-  // 1. Header Elements Staggered Fade-and-Slide
-  gsap.fromTo(
-    '.skills-section__header > *',
-    { y: 35, opacity: 0 },
-    {
-      y: 0,
-      opacity: 1,
-      duration: 0.9,
-      stagger: 0.15,
-      ease: 'power3.out',
-      scrollTrigger: {
-        trigger: '.skills-section__header',
-        start: 'top 85%',
-        toggleActions: 'play none none reverse',
-      },
-    }
-  );
-
-  // 2. 3D Keyboard Chassis Subtle Zoom & Elevation Unfold
-  const chassis = document.querySelector('.keyboard-chassis');
-  if (chassis) {
-    const getTargetValues = () => {
-      const w = window.innerWidth;
-      if (w < 380) return { scale: 0.54, rotX: 42, rotZ: -16 };
-      if (w < 480) return { scale: 0.62, rotX: 44, rotZ: -18 };
-      if (w < 640) return { scale: 0.72, rotX: 48, rotZ: -24 };
-      if (w < 1024) return { scale: 0.90, rotX: 55, rotZ: -35 };
-      return { scale: 1.0, rotX: 55, rotZ: -35 };
-    };
-
-    const target = getTargetValues();
-
-    gsap.fromTo(
-      chassis,
-      { scale: target.scale * 0.88, rotateX: target.rotX + 12, rotateZ: target.rotZ, opacity: 0 },
-      {
-        scale: target.scale,
-        rotateX: target.rotX,
-        rotateZ: target.rotZ,
-        opacity: 1,
-        duration: 1.2,
-        ease: 'expo.out',
-        scrollTrigger: {
-          trigger: '.keyboard-stage',
-          start: 'top 85%',
-          toggleActions: 'play none none reverse',
-        },
-      }
-    );
-  }
-
-  // 3. Switch Grid Ripple-In Stagger
-  const keys = document.querySelectorAll('.keyboard-grid .keycap:not(.keycap--empty)');
-  if (keys.length > 0) {
-    gsap.fromTo(
-      keys,
-      { scale: 0.65, y: 16, opacity: 0 },
-      {
-        scale: 1,
-        y: 0,
-        opacity: 1,
-        duration: 0.65,
-        stagger: {
-          grid: [4, 6],
-          from: 'center',
-          amount: 0.45,
-        },
-        ease: 'back.out(1.6)',
-        scrollTrigger: {
-          trigger: '.keyboard-grid',
-          start: 'top 85%',
-          toggleActions: 'play none none reverse',
-        },
-      }
-    );
-  }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  initSectionWaveCanvas('skillsWavesCanvas', { numLines: 36, baseYOffset: .45 });
+  gsap.from('.skills-section__header, .keyboard-stage', {
+    y: 24, opacity: 0, stagger: .09, duration: .65, ease: 'power3.out',
+    clearProps: 'transform,opacity',
+    scrollTrigger: { trigger: '#skills', start: 'top 90%', once: true },
+  });
 };
 
-// ==========================================================================
 // 12. Section Unique Animations: Footer Section (#footer)
 // Animation: Alternating Slide-Ins & Ambient Purple Glow Expansion
 // ==========================================================================
@@ -1696,10 +1584,11 @@ const init = () => {
 
   // The browser can follow the fragment before the keyboard and cards mount.
   // Use the settled DOM position, then sync Lenis to the actual scroll offset.
-  if (location.hash === "#experience") {
+  const sectionId = location.hash.slice(1);
+  if (["experience", "skills", "giveaway"].includes(sectionId)) {
     document.fonts.ready.then(() => requestAnimationFrame(() => {
-      if (location.hash !== "#experience") return;
-      document.getElementById("experience")?.scrollIntoView({ behavior: "instant", block: "start" });
+      if (location.hash.slice(1) !== sectionId) return;
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: "instant", block: "start" });
       lenis.resize();
     }));
   }

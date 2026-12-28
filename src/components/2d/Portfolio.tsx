@@ -1,3 +1,4 @@
+import Giveaway from "./Giveaway";
 import SkillsKeyboard from "./SkillsKeyboard";
 import SpotifyWidget from "./SpotifyWidget";
 import Neighborhood from "./Neighborhood";
@@ -86,16 +87,22 @@ export default function Portfolio() {
               </a>
             </div>
             <div className="nav-overlay__item">
+              <a href="#giveaway" className="menu-link" data-cursor="Play">
+                <span className="item-num">05</span>
+                <span className="item-text">Giveaway</span>
+              </a>
+            </div>
+            <div className="nav-overlay__item">
               <a href="https://github.com/Kehad" target="_blank" rel="noopener noreferrer" className="menu-link"
                 data-cursor="GitHub">
-                <span className="item-num">05</span>
+                <span className="item-num">06</span>
                 <span className="item-text">Open Source</span>
               </a>
             </div>
             <div className="nav-overlay__item">
               <a href="https://kehad.onrender.com/#contact" target="_blank" rel="noopener noreferrer" className="menu-link"
                 data-cursor="Connect">
-                <span className="item-num">06</span>
+                <span className="item-num">07</span>
                 <span className="item-text">Contact</span>
               </a>
             </div>
@@ -274,6 +281,8 @@ export default function Portfolio() {
           </div>
         </div>
 
+        <Giveaway />
+
         <footer className="footer" id="footer">
           <canvas className="footer__canvas" id="footerWavesCanvas" aria-hidden="true"></canvas>
           <div className="footer__glow" aria-hidden="true"></div>
@@ -296,6 +305,7 @@ export default function Portfolio() {
                   <a href="#hero" className="footer__link">Genesis</a>
                   <a href="#skills" className="footer__link">Toolchain</a>
                   <a href="#seo-geo" className="footer__link">Projects</a>
+                  <a href="#giveaway" className="footer__link">Giveaway</a>
                 </div>
 
                 <div className="footer__col">
