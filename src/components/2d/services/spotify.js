@@ -5,6 +5,7 @@
 
 // Default Client ID loaded securely from environment (.env)
 export const DEFAULT_CLIENT_ID = process.env.NEXT_PUBLIC_SPOTIFY_CLIENT_ID || '';
+console.log('Spotify Client ID:', DEFAULT_CLIENT_ID);
 
 // Storage identifier keys configured via environment (.env) with safe defaults
 const SPOTIFY_CLIENT_ID_STORAGE_KEY = process.env.NEXT_PUBLIC_SPOTIFY_CLIENT_ID_KEY 
@@ -72,6 +73,14 @@ export const initiateSpotifyLogin = async () => {
   const challenge = base64UrlEncode(hashed);
 
   localStorage.setItem(SPOTIFY_VERIFIER_KEY, verifier);
+
+  console.log('Initiating Spotify Login with PKCE', {
+    clientId,
+    redirectUri,
+    scope,
+    verifier,
+    challenge,
+  });
 
   const params = new URLSearchParams({
     client_id: clientId,
