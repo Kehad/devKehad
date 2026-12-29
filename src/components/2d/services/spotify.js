@@ -1,274 +1,3 @@
-// // ==========================================================================
-// // Spotify Web API & PKCE Authentication Service
-// // Enables visitor OAuth 2.0 PKCE login, playlist retrieval, and playback
-// // ==========================================================================
-
-// // Default Client ID loaded securely from environment (.env)
-// export const DEFAULT_CLIENT_ID = process.env.NEXT_PUBLIC_SPOTIFY_CLIENT_ID || '';
-// console.log('Spotify Client ID:', DEFAULT_CLIENT_ID);
-
-// // Storage identifier keys configured via environment (.env) with safe defaults
-// const SPOTIFY_CLIENT_ID_STORAGE_KEY = process.env.NEXT_PUBLIC_SPOTIFY_CLIENT_ID_KEY 
-// const SPOTIFY_CLIENT_SECRET = process.env.NEXT_PUBLIC_SPOTIFY_CLIENT_SECRET
-// const SPOTIFY_ACCESS_TOKEN_KEY = process.env.NEXT_PUBLIC_SPOTIFY_ACCESS_TOKEN_KEY 
-// const SPOTIFY_REFRESH_TOKEN_KEY = process.env.NEXT_PUBLIC_SPOTIFY_REFRESH_TOKEN_KEY 
-// const SPOTIFY_EXPIRES_AT_KEY = process.env.NEXT_PUBLIC_SPOTIFY_EXPIRES_AT_KEY 
-// const SPOTIFY_VERIFIER_KEY = process.env.NEXT_PUBLIC_SPOTIFY_VERIFIER_KEY
-
-// export const getClientId = () => {
-//   return localStorage.getItem(SPOTIFY_CLIENT_ID_STORAGE_KEY) || DEFAULT_CLIENT_ID;
-// };
-
-// export const setClientId = (id) => {
-//   if (id && id.trim()) {
-//     localStorage.setItem(SPOTIFY_CLIENT_ID_STORAGE_KEY, id.trim());
-//   } else {
-//     localStorage.removeItem(SPOTIFY_CLIENT_ID_STORAGE_KEY);
-//   }
-// };
-
-// export const getRedirectUri = () => {
-//   return window.location.origin + window.location.pathname;
-// };
-
-// // ==========================================================================
-// // PKCE Cryptographic Helpers (Web Crypto API)
-// // ==========================================================================
-
-// const generateRandomString = (length = 64) => {
-//   const possible = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
-//   const values = crypto.getRandomValues(new Uint8Array(length));
-//   return values.reduce((acc, x) => acc + possible[x % possible.length], '');
-// };
-
-// const sha256 = async (plain) => {
-//   const encoder = new TextEncoder();
-//   const data = encoder.encode(plain);
-//   return window.crypto.subtle.digest('SHA-256', data);
-// };
-
-// const base64UrlEncode = (input) => {
-//   return btoa(String.fromCharCode(...new Uint8Array(input)))
-//     .replace(/=/g, '')
-//     .replace(/\+/g, '-')
-//     .replace(/\//g, '_');
-// };
-
-// // ==========================================================================
-// // OAuth 2.0 PKCE Flow
-// // ==========================================================================
-
-// export const initiateSpotifyLogin = async () => {
-//   const clientId = getClientId();
-//   const redirectUri = getRedirectUri();
-//   const scope = [
-//     'playlist-read-private',
-//     'playlist-read-collaborative',
-//     'user-read-private',
-//     'user-read-email',
-//   ].join(' ');
-
-//   const verifier = generateRandomString(64);
-//   const hashed = await sha256(verifier);
-//   const challenge = base64UrlEncode(hashed);
-
-//   localStorage.setItem(SPOTIFY_VERIFIER_KEY, verifier);
-
-//   console.log('Initiating Spotify Login with PKCE', {
-//     clientId,
-//     redirectUri,
-//     scope,
-//     verifier,
-//     challenge,
-//   });
-
-//   const params = new URLSearchParams({
-//     client_id: clientId,
-//     response_type: 'code',
-//     redirect_uri: redirectUri,
-//     code_challenge_method: 'S256',
-//     code_challenge: challenge,
-//     scope: scope,
-//   });
-
-//   window.location.href = `https://accounts.spotify.com/authorize?${params.toString()}`;
-// };
-
-// export const handleSpotifyCallback = async () => {
-//   const urlParams = new URLSearchParams(window.location.search);
-//   const code = urlParams.get('code');
-//   const error = urlParams.get('error');
-
-//   if (error) {
-//     console.error('Spotify Auth Error:', error);
-//     cleanUrl();
-//     return { success: false, error };
-//   }
-
-//   if (!code) {
-//     return { success: false, noCode: true };
-//   }
-
-//   const verifier = localStorage.getItem(SPOTIFY_VERIFIER_KEY);
-//   if (!verifier) {
-//     cleanUrl();
-//     return { success: false, error: 'Missing code verifier' };
-//   }
-
-//   const clientId = getClientId();
-//   const redirectUri = getRedirectUri();
-
-//   try {
-//     const response = await fetch('https://accounts.spotify.com/api/token', {
-//       method: 'POST',
-//       headers: {
-//         'Content-Type': 'application/x-www-form-urlencoded',
-//       },
-//       body: new URLSearchParams({
-//         client_id: clientId,
-//         grant_type: 'authorization_code',
-//         code: code,
-//         redirect_uri: redirectUri,
-//         code_verifier: verifier,
-//       }),
-//     });
-
-//     const data = await response.json();
-
-//     if (!response.ok || data.error) {
-//       throw new Error(data.error_description || data.error || 'Failed to exchange token');
-//     }
-
-//     saveTokens(data);
-//     localStorage.removeItem(SPOTIFY_VERIFIER_KEY);
-//     cleanUrl();
-//     return { success: true };
-//   } catch (err) {
-//     console.error('Token Exchange Failed:', err);
-//     cleanUrl();
-//     return { success: false, error: err.message };
-//   }
-// };
-
-// const cleanUrl = () => {
-//   const cleanUrl = window.location.origin + window.location.pathname;
-//   window.history.replaceState({}, document.title, cleanUrl);
-// };
-
-// const saveTokens = (data) => {
-//   if (data.access_token) {
-//     localStorage.setItem(SPOTIFY_ACCESS_TOKEN_KEY, data.access_token);
-//   }
-//   if (data.refresh_token) {
-//     localStorage.setItem(SPOTIFY_REFRESH_TOKEN_KEY, data.refresh_token);
-//   }
-//   if (data.expires_in) {
-//     const expiresAt = Date.now() + data.expires_in * 1000;
-//     localStorage.setItem(SPOTIFY_EXPIRES_AT_KEY, expiresAt.toString());
-//   }
-// };
-
-// export const getAccessToken = async () => {
-//   const token = localStorage.getItem(SPOTIFY_ACCESS_TOKEN_KEY);
-//   const expiresAt = Number(localStorage.getItem(SPOTIFY_EXPIRES_AT_KEY) || 0);
-
-//   if (!token) return null;
-
-//   // Refresh if token expires in less than 60 seconds
-//   if (Date.now() > expiresAt - 60000) {
-//     return await refreshAccessToken();
-//   }
-
-//   return token;
-// };
-
-// export const refreshAccessToken = async () => {
-//   const refreshToken = localStorage.getItem(SPOTIFY_REFRESH_TOKEN_KEY);
-//   const clientId = getClientId();
-
-//   if (!refreshToken) {
-//     logoutSpotify();
-//     return null;
-//   }
-
-//   try {
-//     const response = await fetch('https://accounts.spotify.com/api/token', {
-//       method: 'POST',
-//       headers: {
-//         'Content-Type': 'application/x-www-form-urlencoded',
-//       },
-//       body: new URLSearchParams({
-//         client_id: clientId,
-//         grant_type: 'refresh_token',
-//         refresh_token: refreshToken,
-//       }),
-//     });
-
-//     const data = await response.json();
-
-//     if (!response.ok || data.error) {
-//       logoutSpotify();
-//       return null;
-//     }
-
-//     saveTokens(data);
-//     return data.access_token;
-//   } catch (err) {
-//     console.error('Refresh Token Failed:', err);
-//     logoutSpotify();
-//     return null;
-//   }
-// };
-
-// export const logoutSpotify = () => {
-//   localStorage.removeItem(SPOTIFY_ACCESS_TOKEN_KEY);
-//   localStorage.removeItem(SPOTIFY_REFRESH_TOKEN_KEY);
-//   localStorage.removeItem(SPOTIFY_EXPIRES_AT_KEY);
-//   localStorage.removeItem(SPOTIFY_VERIFIER_KEY);
-// };
-
-// export const isAuthenticated = () => {
-//   return !!localStorage.getItem(SPOTIFY_ACCESS_TOKEN_KEY);
-// };
-
-// // ==========================================================================
-// // Spotify API Endpoints
-// // ==========================================================================
-
-// export const fetchUserProfile = async () => {
-//   const token = await getAccessToken();
-//   if (!token) return null;
-
-//   const res = await fetch('https://api.spotify.com/v1/me', {
-//     headers: { Authorization: `Bearer ${token}` },
-//   });
-
-//   if (!res.ok) {
-//     if (res.status === 401) logoutSpotify();
-//     return null;
-//   }
-
-//   return res.json();
-// };
-
-// export const fetchUserPlaylists = async (limit = 20) => {
-//   const token = await getAccessToken();
-//   if (!token) return null;
-
-//   const res = await fetch(`https://api.spotify.com/v1/me/playlists?limit=${limit}`, {
-//     headers: { Authorization: `Bearer ${token}` },
-//   });
-
-//   if (!res.ok) {
-//     if (res.status === 401) logoutSpotify();
-//     return null;
-//   }
-
-//   const data = await res.json();
-//   return data.items || [];
-// };
-
-
 /**
  * Spotify Web API Service
  * OAuth 2.0 Authorization Code with PKCE
@@ -292,8 +21,6 @@ const STORAGE = {
 const SCOPES = [
   "playlist-read-private",
   "playlist-read-collaborative",
-  "user-read-private",
-  "user-read-email",
 ];
 
 const REFRESH_BUFFER = 60_000;
@@ -307,38 +34,27 @@ let refreshPromise = null;
  */
 
 export const getClientId = () => {
-  const clientId = process.env.NEXT_PUBLIC_SPOTIFY_CLIENT_ID;
-
-  if (!clientId) {
-    throw new Error("Spotify Client ID is missing.");
+  const clientId = process.env.NEXT_PUBLIC_SPOTIFY_CLIENT_ID?.trim();
+  if (!clientId || clientId === "your_spotify_client_id_here") {
+    throw new Error("Spotify sign-in is not configured for this site.");
   }
-
   return clientId;
 };
 
-console.log(process.env.NEXT_PUBLIC_SPOTIFY_CLIENT_ID)
-console.log(process.env.NEXT_PUBLIC_SPOTIFY_REDIRECT_URI)
-
-export const isSpotifyConfigured = () => {
-  console.log(process.env.NEXT_PUBLIC_SPOTIFY_CLIENT_ID);
-  console.log(process.env.NEXT_PUBLIC_SPOTIFY_REDIRECT_URI);
-  return Boolean(
-    process.env.NEXT_PUBLIC_SPOTIFY_CLIENT_ID &&
-    process.env.NEXT_PUBLIC_SPOTIFY_REDIRECT_URI
-  );
-};
-const isSpo = isSpotifyConfigured()
-console.log(isSpo)
-
-const getRedirectUri = () => {
-  const redirectUri =
-    process.env.NEXT_PUBLIC_SPOTIFY_REDIRECT_URI;
-
-  if (!redirectUri) {
-    throw new Error("Spotify Redirect URI is missing.");
+export const getRedirectUri = () => {
+  const { origin, hostname, protocol } = window.location;
+  if (protocol !== "https:" && hostname !== "127.0.0.1" && hostname !== "[::1]") {
+    throw new Error("Spotify needs HTTPS or a loopback IP address.");
   }
-
-  return redirectUri;
+  // PKCE state and verifier are scoped to this tab and origin. Never send a
+  // local or preview login back to the production site.
+  const configured = process.env.NEXT_PUBLIC_SPOTIFY_REDIRECT_URI?.trim();
+  const callback = new URL(configured || "/spotify/callback", origin);
+  if (callback.origin !== origin) return origin + "/spotify/callback";
+  if (!["/", "/spotify/callback"].includes(callback.pathname) || callback.hash || callback.search) {
+    throw new Error("Spotify must return to /spotify/callback or the portfolio home page.");
+  }
+  return origin + callback.pathname;
 };
 
 /**
@@ -437,6 +153,13 @@ export const initiateSpotifyLogin = async () => {
   }
 
   const clientId = getClientId();
+  if (window.location.hostname === "localhost") {
+    const local = new URL(window.location.href);
+    local.hostname = "127.0.0.1";
+    local.hash = "spotify";
+    window.location.assign(local.href);
+    return;
+  }
   const redirectUri = getRedirectUri();
 
   const verifier = randomString(64);
@@ -530,7 +253,7 @@ export const handleSpotifyCallback = async () => {
   const error = params.get("error");
 
   // Do not process unrelated page visits.
-  if (!code && !error) {
+  if ((!code && !error) || (!returnedState && window.location.pathname !== "/spotify/callback")) {
     return {
       success: false,
       noCode: true,
@@ -539,21 +262,15 @@ export const handleSpotifyCallback = async () => {
 
   const expectedState = storage.get(STORAGE.STATE);
   const verifier = storage.get(STORAGE.VERIFIER);
+  if (!expectedState || !returnedState || returnedState !== expectedState) {
+    cleanUrl();
+    return { success: false, error: "This sign-in expired. Reconnect from the same tab." };
+  }
 
   try {
     if (error) {
       throw new Error(
         `Spotify authorization failed: ${error}`
-      );
-    }
-
-    if (
-      !expectedState ||
-      !returnedState ||
-      returnedState !== expectedState
-    ) {
-      throw new Error(
-        "Invalid OAuth state. Please log in again."
       );
     }
 
@@ -564,6 +281,7 @@ export const handleSpotifyCallback = async () => {
     }
 
     const response = await fetch(SPOTIFY_TOKEN_URL, {
+      signal: AbortSignal.timeout(15000),
       method: "POST",
 
       headers: {
@@ -589,6 +307,7 @@ export const handleSpotifyCallback = async () => {
       );
     }
 
+    clearTokens();
     saveTokens(data);
 
     return {
@@ -596,7 +315,6 @@ export const handleSpotifyCallback = async () => {
     };
 
   } catch (error) {
-    clearTokens();
 
     return {
       success: false,
@@ -633,7 +351,7 @@ export const refreshAccessToken = async () => {
     return refreshPromise;
   }
 
-  refreshPromise = (async () => {
+  refreshPromise = Promise.resolve().then(async () => {
     const refreshToken = storage.get(
       STORAGE.REFRESH_TOKEN
     );
@@ -645,6 +363,7 @@ export const refreshAccessToken = async () => {
 
     try {
       const response = await fetch(SPOTIFY_TOKEN_URL, {
+        signal: AbortSignal.timeout(15000),
         method: "POST",
 
         headers: {
@@ -675,22 +394,17 @@ export const refreshAccessToken = async () => {
         );
       }
 
+      if (storage.get(STORAGE.REFRESH_TOKEN) !== refreshToken) return null;
       saveTokens(data);
-
       return data.access_token;
 
     } catch (error) {
-      console.error(
-        "Spotify refresh failed:",
-        error.message
-      );
-
-      return null;
-
-    } finally {
-      refreshPromise = null;
+      if (!isAuthenticated()) return null;
+      throw error;
     }
-  })();
+  }).finally(() => {
+    refreshPromise = null;
+  });
 
   return refreshPromise;
 };
@@ -799,6 +513,7 @@ export const spotifyRequest = async (
     return fetch(
       `${SPOTIFY_API_URL}${endpoint}`,
       {
+        signal: AbortSignal.timeout(15000),
         ...options,
 
         headers: {
@@ -823,6 +538,7 @@ export const spotifyRequest = async (
     }
 
     response = await makeRequest(token);
+    if (response.status === 401 && storage.get(STORAGE.ACCESS_TOKEN) === token) logoutSpotify();
   }
 
   if (!response.ok) {

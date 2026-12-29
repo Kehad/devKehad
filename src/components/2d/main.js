@@ -8,7 +8,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { initSeoGeoProcess } from './scripts/projects.js';
 import { initExperienceShowcase } from './scripts/experience.js';
-import { initSpotifyWidget } from './scripts/spotifyWidget.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -967,7 +966,6 @@ const init = () => {
   initSeoGeoProcess(lenis);
   initFooterSectionAnimation(lenis);
   initPageIntro();
-  initSpotifyWidget();
 
   // The browser can follow the fragment before the keyboard and cards mount.
   // Use the settled DOM position, then sync Lenis to the actual scroll offset.

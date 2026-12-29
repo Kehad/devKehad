@@ -25,11 +25,18 @@ and are unnecessary for building or deploying this app.
 - On foot, tap a nearby resident or press T. Wave back or visit their stop. Escape ends the conversation. C cycles through follow, close and overhead views.
 - Smaller screens, touch devices and devices with four or fewer logical cores use smaller shadow maps and omit depth blur. On larger devices close views and conversations use background blur while the frame budget allows.
 
-## Optional Spotify setup
+## Spotify playlists on the 2D home page
 
-Copy `.env.example` to `.env.local` if needed. Supply the public client ID and register the
-exact home URL (including the trailing slash) as a redirect URI for the Spotify app.
-The browser uses PKCE. Keep client secrets out of public environment variables.
+Set `NEXT_PUBLIC_SPOTIFY_CLIENT_ID` to the app's public ID before building. Leave client secrets out of browser variables. This widget uses authorization code with PKCE and stores tokens in the current browser tab.
+
+In the [Spotify Dashboard](https://developer.spotify.com/dashboard), register the callback for each origin you use.
+
+- Production uses `https://kehad.netlify.app/spotify/callback`.
+- For local development, register `http://127.0.0.1:3000/spotify/callback` and open `http://127.0.0.1:3000/`. Use a loopback IP instead of localhost.
+- Other deployments use their own HTTPS origin and `/spotify/callback`. For an existing app registered with a home page callback, set `NEXT_PUBLIC_SPOTIFY_REDIRECT_URI` to that exact same-origin URL. Rebuild after changing public variables.
+
+Spotify controls who can use an app through its [access tier](https://developer.spotify.com/personal/documentation/web-api/concepts/access-tiers). Check User Management if a signed-in account receives a 403.
+Run `node scripts/check-spotify.mjs` for offline tests. For a live check, open Spotify Playlists, connect an eligible account, choose a playlist, and disconnect.
 
 ## Mobile 3D benchmark
 
