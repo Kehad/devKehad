@@ -1,10 +1,12 @@
 import SceneLoader from "./SceneLoader";
-import { Arrival, Entry } from "./Street";
+import { Arrival, Entry } from "./world/Street";
 import { Course, Competition, state, venues, levels } from "./Competition";
 import { HERO_BIO } from "./data/mansionsData";
 import { Monitor } from "./Desk";
-import { harbor } from "./Harbor";
-import { AvatarModel } from "./components/Characters/AvatarModel";
+import { harbor } from "./world/Harbor";
+import { Conversation, nearestResident, residents, StreetContext } from "./characters/Residents";
+import { MessagesSquare } from "lucide-react";
+import { AvatarModel } from "./characters/AvatarModel";
 import { Camera, Map as MapIcon } from "lucide-react";
 import { lazy, Suspense, useEffect, useLayoutEffect, useCallback, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
@@ -19,8 +21,8 @@ import {
   ArrowRight,
   X,
 } from "lucide-react";
-import { District, Gallery, street, stops, stands } from "./District";
-import { PlayerRig } from "./components/Characters/PlayerRig";
+import { District, Gallery, street, stops, stands } from "./world/District";
+import { PlayerRig } from "./characters/PlayerRig";
 import { Explorer } from "./Explorer";
 import { Hunt, coins } from "./Hunt";
 import { PlayerCustomization } from "./types/testsprite";
@@ -29,17 +31,18 @@ import {
   VehicleControlsState,
 } from "./hooks/useVehicleControls";
 import { Station, stopsExtra, games } from "./Station";
-import { usePlaygroundSound } from "./usePlaygroundSound";
-import { Facility, projectX } from "./District";
+import { usePlaygroundSound } from "./hooks/usePlaygroundSound";
+import { Facility, projectX } from "./world/District";
 import { PROJECTS } from "./data/projects";
 import { Warehouse, Gamepad2 } from "lucide-react";
 
-import { RenderBudget, startingDpr } from "./RenderBudget";
+import { DepthOfField } from "./rendering/DepthOfField";
+import { lightweight, RenderBudget, startingDpr } from "./rendering/RenderBudget";
 
-const HeroInterior = lazy(() => import("./components/Interiors/HeroInterior").then(m => ({ default: m.HeroInterior })));
-const SkillsInterior = lazy(() => import("./components/Interiors/SkillsInterior").then(m => ({ default: m.SkillsInterior })));
-const ExperienceInterior = lazy(() => import("./components/Interiors/ExperienceInterior").then(m => ({ default: m.ExperienceInterior })));
-const ProjectInterior = lazy(() => import("./components/Interiors/ProjectInterior").then(m => ({ default: m.ProjectInterior })));
+const HeroInterior = lazy(() => import("./interiors/HeroInterior").then(m => ({ default: m.HeroInterior })));
+const SkillsInterior = lazy(() => import("./interiors/SkillsInterior").then(m => ({ default: m.SkillsInterior })));
+const ExperienceInterior = lazy(() => import("./interiors/ExperienceInterior").then(m => ({ default: m.ExperienceInterior })));
+const ProjectInterior = lazy(() => import("./interiors/ProjectInterior").then(m => ({ default: m.ProjectInterior })));
 
 function FirstFrame({ done }: { done: () => void }) {
   const fired = useRef(false);
@@ -106,6 +109,7 @@ function valid(x: number, z: number, inside: boolean, r: number, room = -1) {
 type DeskPhase = "off" | "approach" | "screen" | "seat" | "leaving";
 type Ride = "car" | "bicycle";
 function Driver({
+  talking, wave, mobile,
   boarding,
   progress,
   depart,
@@ -127,6 +131,9 @@ function Driver({
   report,
   paused,
 }: {
+  mobile: boolean;
+  talking: number;
+  wave: { current: number };
   boarding: Ride | null;
   progress: { current: number };
   depart: () => void;
@@ -151,6 +158,7 @@ function Driver({
   const rig = useRef<T.Group>(null!);
   const [vectors] = useState(() => ({ velocity: new T.Vector3(), input: new T.Vector3(), target: new T.Vector3() }));
   const walkSpeed = useRef(0);
+  const reach = useRef(0);
   const [motion, setMotion] = useState([0, 0]);
   const ready = useRef(false);
   const mode = inside ? "foot" : config.locomotion;
@@ -304,8 +312,12 @@ function Driver({
     // Let the skeleton sample continuous gait speed without reconciling the rig.
     if (mode === "foot") walkSpeed.current = speed / max;
     const rot = rig.current.rotation;
-    const diff = Math.atan2(vel.x, vel.z) - rot.y;
-    const turn = speed > 0.08 ? Math.atan2(Math.sin(diff), Math.cos(diff)) : 0;
+    const friend = residents[talking];
+    wave.current = Math.max(0, wave.current - delta);
+    reach.current = friend && wave.current > 0
+      ? Math.min(1, wave.current * 4, (1.8 - wave.current) * 4) * (1.85 + .27 * Math.sin(wave.current * 12)) : 0;
+    const diff = (friend ? Math.atan2(friend.x - p.x, friend.z - p.z) : Math.atan2(vel.x, vel.z)) - rot.y;
+    const turn = friend || speed > 0.08 ? Math.atan2(Math.sin(diff), Math.cos(diff)) : 0;
     rot.y += turn * (1 - Math.exp(-dt * 14));
     if (clock.elapsedTime - last.current > 0.05) {
       last.current = clock.elapsedTime;
@@ -335,6 +347,28 @@ function Driver({
       target.set(p.x, (inside ? 18 : 32) * scale, p.z + 1);
       pitch = -1.52;
     }
+    // Keep the ground plane legible in portrait and give faster vehicles more lead.
+    if (!inside && view !== 2) {
+      const close = view === 1;
+      // Rise above the garage and arcade when they would hide the player.
+      let obstruction = 0;
+      for (const stop of stopsExtra) {
+        const side = 1 - T.MathUtils.smoothstep(Math.abs(p.x - stop.x), 3.6, 6.5);
+        obstruction = Math.max(obstruction, side * T.MathUtils.smoothstep(p.z, 8, 17)
+          * (1 - T.MathUtils.smoothstep(p.z, 18, 24)));
+      }
+      const distance = T.MathUtils.lerp(close ? 7.6 : 13.4, .8, obstruction) * scale;
+      const height = T.MathUtils.lerp(close ? 5.2 : 11.6, 15, obstruction) * scale;
+      const lead = mode === "foot" ? .21 : .28;
+      target.set(p.x + vel.x * lead, height, p.z + distance + vel.z * lead);
+      pitch = -Math.atan2(height - 1, distance + (close ? 1.35 : 1.85) * scale * (1 - obstruction));
+    }
+    if (friend) {
+      const span = Math.hypot(friend.x - p.x, friend.z - p.z);
+      const distance = Math.max(5.4, (span + 1.65) * size.height / size.width / .76);
+      target.set((p.x + friend.x) / 2, 2.5 + .27 * distance, (p.z + friend.z) / 2 + distance);
+      pitch = -Math.atan2(target.y - .35, distance);
+    }
     const seated = desk !== "off" && elapsed.current > 0;
     const zoom =
       desk === "seat" ? 0 : T.MathUtils.smoothstep(elapsed.current, 2.45, 4.35);
@@ -359,7 +393,7 @@ function Driver({
       target.set(boarding === "car" ? -0.75 : 0.55, 2.65, 3.05);
       pitch = -0.28;
     }
-    const ease = ready.current ? 1 - Math.exp(-dt * 6) : 1;
+    const ease = ready.current ? 1 - Math.exp(-Math.min(delta, .12) * (friend ? 4 : 6.8)) : 1;
     camera.position.lerp(target, ease);
     camera.rotation.order = "YXZ";
     camera.rotation.y = T.MathUtils.lerp(
@@ -376,15 +410,15 @@ function Driver({
     camera.rotation.x = T.MathUtils.lerp(camera.rotation.x, pitch, ease);
     ready.current = true;
     if (intro) {
-      opening.current += dt;
+      opening.current += Math.min(delta, .25);
       const a = T.MathUtils.smootherstep(opening.current, 0, 3.35);
       const angle = (1 - a) * 1.17;
       camera.position.set(
         -24 + Math.sin(angle) * 36,
-        12 + (1 - a) * 26,
-        -2 + Math.cos(angle) * (16 + (1 - a) * 22),
+        T.MathUtils.lerp(38, 11.6 * scale, a),
+        -2 + Math.cos(angle) * T.MathUtils.lerp(38, 3 + 13.4 * scale, a),
       );
-      camera.lookAt(-24, 0, -2 - (1 - a) * 3);
+      camera.lookAt(-24, a, T.MathUtils.lerp(-5, 1 - 1.85 * scale, a));
       if (a >= 1) finishIntro();
     }
   });
@@ -402,6 +436,8 @@ function Driver({
           pose="walking"
           boarding={inside ? boarding : undefined}
           sit={inside ? sit : undefined}
+          distant={mobile && !inside && view !== 1 && talking < 0}
+          reach={reach}
           walkSpeed={walkSpeed}
         />
       ) : (
@@ -447,11 +483,14 @@ function nearby(room: number, pos: number[]) {
   );
   const exit = inside && pos[1] > 4.6 && Math.abs(pos[0]) < 2;
   const selected = inside || pos[1] >= 9 ? -1 : street.findIndex(x => Math.abs(x-pos[0]) < 8);
-  return { project, venue, facility, gameIndex, ride, near, exit, selected } as const;
+  const resident = inside ? -1 : nearestResident(pos);
+  return { resident, project, venue, facility, gameIndex, ride, near, exit, selected } as const;
 }
 
 export default function App() {
   const [ready, setReady] = useState(false);
+  const [mobile] = useState(lightweight);
+  const [lens, setLens] = useState(!mobile);
   const [dpr, setDpr] = useState(startingDpr);
   const [config, setConfig] = useState<PlayerCustomization>({
     gender: "male",
@@ -508,6 +547,8 @@ export default function App() {
   const [spawn, setSpawn] = useState({ x: -24, z: 1, id: 0 });
   const position = useRef([-24, 1]);
   const pin = useRef<SVGCircleElement>(null);
+  const [talking, talk] = useState(-1);
+  const wave = useRef(0);
   const [proximity, setProximity] = useState(() => nearby(-1, [-24, 1]));
   // Movement affects the pin every tick. React only needs to update when the
   // available actions or selected destination have actually changed.
@@ -600,6 +641,7 @@ export default function App() {
     z = i >= 4 ? stopsExtra[i - 4].z : 1,
   ) {
     if (fade || edit || running) return;
+    talk(-1);
     dismiss();
     toggleSettings(false);
     openStation(-1);
@@ -679,6 +721,20 @@ export default function App() {
       setPanel(true);
     }
   });
+  const canGreet = !inside && !intro && !entry && !edit && !fade && !map && !settings &&
+    station < 0 && sport < 0 && !panel && config.locomotion === "foot";
+  function greet(i: number) {
+    if (!canGreet || i < 0) return;
+    const friend = residents[i];
+    const [x, z] = position.current;
+    if (Math.hypot(friend.x - x, friend.z - z) > 4) {
+      // Move within earshot before offering the conversation.
+      travel(0, false, friend.x + (i === 1 ? -1.8 : 1.8), friend.z);
+      return;
+    }
+    wave.current = 0;
+    talk(i);
+  }
   const worldPaused = !intro && (edit || panel || map || station >= 0 || desk === "screen");
   useEffect(() => {
     if (worldPaused) sound.motion("foot", 0);
@@ -690,6 +746,8 @@ export default function App() {
         if (["Escape", "Space", "Enter"].includes(e.code)) setIntro(false);
         return;
       }
+      if (talking >= 0) return;
+      if (e.code === "KeyT" && !e.repeat) greet(proximity.resident);
       if (edit && e.code === "Escape") setEdit(false);
       if (entry || boarding || edit || fade || e.repeat) return;
       if (sport >= 0) {
@@ -775,20 +833,24 @@ export default function App() {
       }
     >
       <Canvas
-        shadows
+        shadows={{ type: T.PCFShadowMap, autoUpdate: !mobile }}
         dpr={dpr}
         frameloop={worldPaused ? "demand" : "always"}
         camera={{ fov: 43, near: 0.1, far: 160 }}
-        gl={{ toneMapping: T.NoToneMapping }}
+        gl={{ toneMapping: T.NoToneMapping, antialias: !mobile }}
       >
         {!ready && <FirstFrame done={() => setReady(true)} />}
-        <RenderBudget paused={worldPaused} setDpr={setDpr} />
+        <RenderBudget key={room} paused={worldPaused} setDpr={setDpr} onSlow={() => setLens(false)} />
+        {lens && !inside && !intro && !entry && !worldPaused && sport < 0 && (talking >= 0 || view === 1) && (
+          <DepthOfField player={position} />
+        )}
         <hemisphereLight args={["#fff8eb", "#ffe1d1", 1.65]} />
         <directionalLight
           castShadow
           position={[-23, 38, 19]}
           intensity={2.05}
-          shadow-mapSize={[2048, 2048]}
+          shadow-mapSize={mobile ? [1024, 1024] : [2048, 2048]}
+          shadow-bias={-.00012}
           shadow-camera-left={-46}
           shadow-camera-right={46}
           shadow-camera-top={34}
@@ -810,12 +872,14 @@ export default function App() {
             {room === 0 && <Hunt found={found} />}
           </>
         ) : (
-          <District
-            racing={running}
-            entry={entry}
-            station={stationVisit}
-            visit={visit}
-          />
+          <StreetContext.Provider value={{ position, talking, greet }}>
+            <District
+              racing={running}
+              entry={entry}
+              station={stationVisit}
+              visit={visit}
+            />
+          </StreetContext.Provider>
         )}
         {!inside &&
           venues.map((venue, i) => (
@@ -843,6 +907,7 @@ export default function App() {
         ) : (
           !running && (
             <Driver
+              talking={talking} wave={wave} mobile={mobile}
               boarding={boarding}
               progress={progress}
               depart={() => {
@@ -864,6 +929,7 @@ export default function App() {
               intro={intro}
               finishIntro={() => setIntro(false)}
               paused={
+                talking >= 0 ||
                 sport >= 0 ||
                 settings ||
                 station >= 0 ||
@@ -895,6 +961,17 @@ export default function App() {
         )}
       </Canvas>
       <SceneLoader ready={ready} />
+      {canGreet && talking < 0 && proximity.resident >= 0 && (
+        <button className="dock talk-prompt" onClick={() => greet(proximity.resident)}>
+          <MessagesSquare /> T &middot; Talk to {residents[proximity.resident].name}
+        </button>
+      )}
+      {talking >= 0 && (
+        <Conversation index={talking} close={() => talk(-1)}
+          wave={() => { wave.current = 1.8; }}
+          destination={stops[residents[talking].stop]}
+          visit={() => travel(residents[talking].stop, true)} />
+      )}
       {sport >= 0 &&
         !fade &&
         (running ? (

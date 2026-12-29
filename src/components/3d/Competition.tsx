@@ -1,11 +1,11 @@
-import { cuboid } from "./blocks";
-import { Batch, poolParts, trackParts } from "./Scenery";
+import { cuboid } from "./world/blocks";
+import { Batch, poolParts, trackParts } from "./world/Scenery";
 import { useFrame } from "@react-three/fiber";
 import { memo, useRef, useEffect, useState } from "react";
 import { Group, MathUtils } from "three";
 import type { MutableRefObject } from "react";
 
-import { AvatarModel } from "./components/Characters/AvatarModel";
+import { AvatarModel } from "./characters/AvatarModel";
 import type { PlayerCustomization } from "./types/testsprite";
 export const venues = [
   { name: "Pool", x: -51 },

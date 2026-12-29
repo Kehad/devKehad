@@ -1,8 +1,8 @@
 import React from "react";
 import * as THREE from "three";
 import { AvatarModel } from "./AvatarModel";
-import { Bicycle, Car } from "../../Vehicles";
-import { AvatarGender, LocomotionMode } from "../../types/testsprite";
+import { Bicycle, Car } from "../vehicles/Vehicles";
+import { AvatarGender, LocomotionMode } from "../types/testsprite";
 
 interface PlayerRigProps {
   gender: AvatarGender;

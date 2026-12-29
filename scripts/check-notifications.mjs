@@ -1,0 +1,30 @@
+import assert from "node:assert/strict";
+import { DatabaseSync } from "node:sqlite";
+import { deliverPending } from "../src/server/giveaway/notifications.ts";
+
+const db = new DatabaseSync(":memory:");
+db.exec(`CREATE TABLE winners(rank INTEGER PRIMARY KEY, phone TEXT, reference TEXT);
+  CREATE TABLE notifications(rank INTEGER PRIMARY KEY, tries INTEGER DEFAULT 0, due INTEGER DEFAULT 0, accepted TEXT);
+  INSERT INTO winners VALUES (1, '+15550101010', 'TEST');
+  INSERT INTO notifications(rank) VALUES (1);`);
+const config = { token: "mock", sender: "123", template: "winner", language: "en_US", version: "v25.0" };
+const calls = [];
+const send = async (url, options) => {
+  calls.push({ url, body: JSON.parse(options.body) });
+  if (calls.length === 1) return new Response(null, { status: 503 });
+  return Response.json({ messages: [{ id: "mock-id" }] });
+};
+const run = () => deliverPending(db, config, send);
+assert.ok(await run() > Date.now());
+await run();
+assert.equal(calls.length, 1);
+db.exec("UPDATE notifications SET due = 0");
+await Promise.all([run(), run()]);
+await run();
+assert.equal(calls.length, 2);
+assert.equal(calls[1].url, "https://graph.facebook.com/v25.0/123/messages");
+assert.equal(calls[1].body.to, "2347089336246");
+assert.deepEqual(calls[1].body.template.components[0].parameters.map(p => p.text), ["1", "+15550101010", "TEST"]);
+assert.equal(db.prepare("SELECT accepted FROM notifications").get().accepted, "mock-id");
+db.close();
+console.log("Mock WhatsApp retry, payload and concurrent workers passed.");

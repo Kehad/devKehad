@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { EXPERIENCES } from "../../data/experiences";
+import { EXPERIENCES } from "../data/experiences";
 import { Award, CheckCircle2 } from "lucide-react";
 
 export function ExperienceInterior({

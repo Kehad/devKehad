@@ -341,7 +341,7 @@
 
       // Upward curtain wipe start state
       clip-path: polygon(0 100%, calc(100% - var(--cut)) 100%, 100% 100%, 100% 100%, 0 100%);
-      transition: clip-path 1s cubic-bezier(0.25, 1, 0.5, 1);
+      transition: clip-path .74s cubic-bezier(0.25, 1, 0.5, 1);
 
       &.is-on {
         // Chamfered corner top-right
@@ -667,3 +667,29 @@
   }
 }
 
+
+@media (min-width: 1024px) {
+  .pf__step:not(.is-active) .pf__info { visibility: hidden; }
+  .pf[data-direction="prev"] { --drift: -24px; --tilt: -2deg; }
+  .pf__step.is-active {
+    .pf__fig img { animation: pf-focus .82s ease-out backwards; }
+    .pf__title, .pf__text, .pf__tags { animation: pf-rise .55s .12s ease-out backwards; }
+    .pf__text { animation-delay: .18s; }
+    .pf__tags { animation-delay: .24s; }
+  }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  .pf__step.in-view {
+    .pf__fig { animation: pf-rise .6s ease-out backwards; }
+    .pf__info { animation: pf-rise .55s .12s ease-out backwards; }
+  }
+}
+@keyframes pf-focus {
+  from { transform: scale(1.07) rotate(var(--tilt, 2deg)); }
+}
+@keyframes pf-rise {
+  from { opacity: 0; transform: translateY(var(--drift, 24px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf .pf__step * { animation: none !important; transition: none !important; }
+}

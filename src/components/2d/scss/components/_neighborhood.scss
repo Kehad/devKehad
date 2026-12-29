@@ -93,3 +93,25 @@
   .neighborhood svg { animation: none; }
   .neighborhood span { transition: none; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-live .neighborhood {
+    .map-shop, .map-sapling {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: map-arrive .82s .15s cubic-bezier(.2,.9,.28,1.22) backwards;
+    }
+    .map-sapling { animation-delay: .45s; }
+    .map-sapling + .map-sapling { animation-delay: .58s; }
+    .map-wave { animation: map-hello 4s 1s ease-in-out infinite; }
+    &:hover .map-wave { animation-duration: 1.7s; }
+  }
+}
+@keyframes map-arrive {
+  from { opacity: 0; transform: translateY(12px) scale(.72,.12); }
+}
+@keyframes map-hello {
+  0%, 40%, 100% { transform: rotate(42deg); }
+  10%, 26% { transform: rotate(-48deg); }
+  18%, 34% { transform: rotate(-12deg); }
+}

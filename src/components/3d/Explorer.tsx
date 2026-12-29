@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Group, Vector3 } from "three";
 import { X } from "lucide-react";
-import { PlayerRig } from "./components/Characters/PlayerRig";
+import { PlayerRig } from "./characters/PlayerRig";
 import { PlayerCustomization } from "./types/testsprite";
 
 const zero = new Vector3();

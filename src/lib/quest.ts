@@ -10,7 +10,7 @@ export interface Quest {
 export interface QuestResult {
   count: number;
   quest?: Quest;
-  winner?: { rank: number; link: string };
+  winner?: { rank: number; reference: string };
   message?: string;
 }
 

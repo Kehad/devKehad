@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ExternalLink, Github } from "lucide-react";
-import { PROJECTS } from "../../data/projects";
-import { projectImages } from "../../data/projectImages";
+import { PROJECTS } from "../data/projects";
+import { projectImages } from "../data/projectImages";
 
 export function ProjectInterior({
   initial = 0,
@@ -10,6 +10,7 @@ export function ProjectInterior({
   onExit: () => void;
 }) {
   const [index, choose] = useState(initial);
+  const [reverse, setReverse] = useState(false);
   const project = PROJECTS[index];
   return (
     <article className="folio">
@@ -24,13 +25,13 @@ export function ProjectInterior({
             aria-pressed={index === i}
             title={p.title}
             aria-label={p.title}
-            onClick={() => choose(i)}
+            onClick={() => { setReverse(i < index); choose(i); }}
           >
             <img src={projectImages[p.id]} alt="" />
           </button>
         ))}
       </div>
-      <div className="spread" key={project.id}>
+      <div className="spread" data-swipe={reverse ? "back" : "forward"} key={project.id}>
         <figure>
           <img
             src={projectImages[project.id]}

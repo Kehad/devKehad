@@ -1,8 +1,8 @@
 import React, { useRef, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { AvatarModel } from "./AvatarModel";
-import { AvatarGender } from "../../types/testsprite";
+import { AvatarModel } from "../characters/AvatarModel";
+import { AvatarGender } from "../types/testsprite";
 
 interface MotorcycleProps {
   parked?: boolean;

@@ -1246,3 +1246,38 @@
 @media (max-width: 510px) {
   .brand div { display: none; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .spread[data-swipe] { animation: none; overflow-x: clip; }
+  .spread[data-swipe="back"] { --slide: -12%; --turn: -9deg; }
+  .spread[data-swipe] figure { animation: album-turn .56s cubic-bezier(.2,.78,.25,1) backwards; }
+  .spread[data-swipe] aside > * { animation: album-copy .44s .09s ease-out backwards; }
+  .spread[data-swipe] aside > :nth-child(n+3) { animation-delay: .18s; }
+}
+@keyframes album-turn {
+  from { opacity: .2; transform: perspective(900px) translateX(var(--slide,12%)) rotateY(var(--turn,9deg)) scale(.94); }
+}
+@keyframes album-copy {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+.tour .talk-prompt {
+  gap: 8px; left: 50%; bottom: 88px; transform: translateX(-50%);
+  padding: 11px 16px; white-space: nowrap; background: #ffe298; color: #233450;
+}
+.tour .conversation {
+  position: fixed; width: min(385px, 94vw); max-height: 46dvh; margin: auto auto 4dvh;
+  border-radius: 22px; border: 0; padding: 14px 20px 18px;
+  background: #fffae9; color: #223148; box-shadow: 0 6px 0 #e7ad62, 0 14px 30px #10253845;
+}
+.conversation::backdrop { background: #1c31491c; }
+.conversation :is(header, footer, button) { display: flex; align-items: center; gap: 8px; font-weight: 800; }
+.conversation header { font-size: 19px; }
+.conversation header button { margin-left: auto; padding: 8px; }
+.conversation p { margin: 8px 0 16px; line-height: 1.45; }
+.conversation footer { flex-wrap: wrap; }
+.conversation footer button { padding: 12px; border-radius: 14px; background: #ffdb94; font-size: 13px; }
+.conversation footer button:last-child { background: #233450; color: #fffae9; }
+@media (max-width: 620px) {
+  .tour .talk-prompt { left: 10px; transform: none; bottom: 184px; font-size: 12px; }
+}

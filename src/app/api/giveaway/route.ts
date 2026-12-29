@@ -1,15 +1,15 @@
 import { randomBytes, randomInt } from "node:crypto";
-import { mkdirSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { DatabaseSync } from "node:sqlite";
-import { NextRequest, NextResponse } from "next/server";
+import type { DatabaseSync } from "node:sqlite";
+import { after, NextRequest, NextResponse } from "next/server";
+import { openDatabase } from "@/server/giveaway/database";
+import { deliverPending, senderConfig } from "@/server/giveaway/notifications";
 import { normalizePhone, spots, type Quest, type QuestResult } from "@/lib/quest";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const cookie = "kehad_quest";
-const destination = "2347089336246";
+
 const projects = [
   ["TaxNaija", "Which project helps people calculate Nigerian taxes?"],
   ["Piccon", "Which tool checks designs and logos for similarities?"],
@@ -49,35 +49,31 @@ function createQuest() {
   return { quest, answer };
 }
 
-function openDatabase() {
-  const path = resolve(process.env.GIVEAWAY_DB || ".data/giveaway.sqlite");
-  mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
-  const db = new DatabaseSync(path);
-  db.exec(`
-    PRAGMA busy_timeout = 5000;
-    CREATE TABLE IF NOT EXISTS attempts (
-      token TEXT PRIMARY KEY, solution TEXT NOT NULL, expires INTEGER NOT NULL
-    );
-    CREATE INDEX IF NOT EXISTS attempts_expiry ON attempts(expires);
-    CREATE TABLE IF NOT EXISTS winners (
-      rank INTEGER PRIMARY KEY CHECK(rank BETWEEN 1 AND ${spots}),
-      phone TEXT NOT NULL UNIQUE, token TEXT NOT NULL UNIQUE,
-      reference TEXT NOT NULL UNIQUE, finished TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-    );
-  `);
-  return db;
-}
-
 function state(db: DatabaseSync, token: string): QuestResult {
   const count = Number(db.prepare("SELECT count(*) AS n FROM winners").get()?.n);
-  const row = db.prepare("SELECT rank, phone, reference FROM winners WHERE token = ?").get(token);
+  const row = db.prepare("SELECT rank, reference FROM winners WHERE token = ?").get(token);
   if (!row) return { count };
-  // Only the winning browser gets its own contact link. No public list of entrants.
-  const message = `Kehad Portfolio Quest #${row.rank} | ${row.phone} | ${row.reference}`;
-  return { count, winner: {
-    rank: Number(row.rank),
-    link: "https://wa.me/" + destination + "?text=" + encodeURIComponent(message),
-  } };
+  return { count, winner: { rank: Number(row.rank), reference: String(row.reference) } };
+}
+
+// Next runs this after the response. Persistent hosts also retry without page visits.
+// Following a restart, the next request resumes any outstanding work.
+let retry: ReturnType<typeof setTimeout> | undefined;
+async function notify() {
+  const config = senderConfig();
+  if (!config) return;
+  const db = openDatabase();
+  try {
+    const due = await deliverPending(db, config);
+    if (retry) clearTimeout(retry);
+    if (typeof due === "number") {
+      retry = setTimeout(() => { void notify().catch(() => console.warn("Giveaway notification retry deferred")); },
+        Math.max(1000, due - Date.now()));
+      retry.unref();
+    }
+  } finally {
+    db.close();
+  }
 }
 
 function reply(data: QuestResult | { message: string }, status = 200) {
@@ -88,7 +84,9 @@ function withDatabase(action: (db: DatabaseSync) => NextResponse) {
   let db;
   try {
     db = openDatabase();
-    return action(db);
+    const response = action(db);
+    if (senderConfig() && db.prepare("SELECT 1 FROM notifications WHERE accepted IS NULL LIMIT 1").get()) after(notify);
+    return response;
   } catch {
     return reply({ message: "The giveaway is temporarily unavailable. Please try again." }, 503);
   } finally {
@@ -148,6 +146,7 @@ export async function POST(request: NextRequest) {
     }
     db.prepare("INSERT INTO winners(rank, phone, token, reference) VALUES (?, ?, ?, ?)")
       .run(current.count + 1, phone, token, randomBytes(6).toString("hex").toUpperCase());
+    db.prepare("INSERT INTO notifications(rank) VALUES (?)").run(current.count + 1);
     return commit(state(db, token));
   });
 }

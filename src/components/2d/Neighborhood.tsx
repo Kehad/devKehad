@@ -39,7 +39,8 @@ export default function Neighborhood() {
           <path stroke="#fff4d9" strokeWidth="4" strokeDasharray="5 4" d="M78 123v48" />
           <path fill="#6a4343" opacity=".19" d="M14 98 145 12l29 13v86H43z" />
         </g>
-        <use href="#map-tree" transform="translate(105 172) scale(.78)" />
+        <g className="map-sapling"><use href="#map-tree" transform="translate(105 172) scale(.78)" /></g>
+        <g className="map-shop">
         <g transform="matrix(1 .435 0 1 117 79)">
           <path fill="url(#shop-wall)" d="M0 0h131v105H0z" />
           <path fill="#b74434" d="M0 0h131v12H0z" />
@@ -63,13 +64,20 @@ export default function Neighborhood() {
         <path fill="#e88c55" d="m248 133 93-47v11l-93 47Z" />
         <path fill="#fa7143" d="m129 72 74-37 119 51-74 37Z" />
         <path fill="#cd4938" d="m129 72 74-37 119 51-9 4-110-47-65 33Z" />
-        <use href="#map-tree" transform="translate(374 219) scale(.72)" />
-        <use href="#map-tree" transform="translate(344 239)" />
-        <use href="#map-tree" transform="translate(79 222) scale(.92)" />
+        </g>
+        <g className="map-sapling"><use href="#map-tree" transform="translate(374 219) scale(.72)" /></g>
+        <g className="map-sapling"><use href="#map-tree" transform="translate(344 239)" /></g>
+        <g className="map-sapling"><use href="#map-tree" transform="translate(79 222) scale(.92)" /></g>
         <g transform="translate(251 281)">
           <ellipse rx="14" ry="6" fill="#223246" opacity=".35" />
           <path d="M-6 0v-17M6 0v-17" stroke="#23324d" strokeWidth="7" />
           <path d="M-11 0h8M1 0h8" stroke="#fff1d8" strokeWidth="5" />
+          <g transform="translate(8 -32)">
+            <g className="map-wave" strokeLinecap="round">
+              <path d="M0 0l8 4 4-10" stroke="#ac5a37" strokeWidth="5" fill="none" />
+              <path d="M0 0l6 3" stroke="#ff663a" strokeWidth="7" />
+            </g>
+          </g>
           <rect x="-10" y="-37" width="20" height="23" rx="5" fill="#ff663a" />
           <rect x="-8" y="-51" width="16" height="16" rx="5" fill="#ac5a37" />
           <path d="M-9-44v-6q0-7 9-7t9 7v10H1v-6Z" fill="#38283a" />

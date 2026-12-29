@@ -1,4 +1,4 @@
-import Giveaway from "./Giveaway";
+import Giveaway from "./giveaway/Giveaway";
 import SkillsKeyboard from "./SkillsKeyboard";
 import SpotifyWidget from "./SpotifyWidget";
 import Neighborhood from "./Neighborhood";

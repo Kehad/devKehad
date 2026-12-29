@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { CanvasTexture, SRGBColorSpace } from "three";
-import { keyboardGrid, logos, Keycap } from "../../data/keyboard";
+import { keyboardGrid, logos, Keycap } from "../data/keyboard";
 
 function Cap({ cap, x, y }: { cap: Keycap; x: number; y: number }) {
   const width = cap.colSpan ?? 1;

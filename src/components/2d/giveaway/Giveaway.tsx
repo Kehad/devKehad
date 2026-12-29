@@ -148,7 +148,7 @@ export default function Giveaway() {
               <label htmlFor="questPhone">WhatsApp number</label>
               <input id="questPhone" type="tel" autoComplete="tel" inputMode="tel" required maxLength={28}
                 value={phone} placeholder="0801 234 5678" onChange={e => setPhone(e.target.value)} />
-              <small>Only winners&apos; numbers are saved. If you win, send your confirmation to Kehad on WhatsApp.</small>
+              <small>Only winners&apos; numbers are saved. If you win, your number will be shared with Kehad via WhatsApp.</small>
               <button className="quest-action" disabled={busy}>{busy ? "Starting..." : "Start quest"} <ArrowRight size={18} /></button>
             </form>
           )}
@@ -210,8 +210,9 @@ export default function Giveaway() {
           {stage === "result" && (winner ? (
             <>
               <h3 id="questTitle">You won spot #{winner.rank}!</h3>
-              <p>Your place is saved. Open WhatsApp and tap Send to share your number and winning code with Kehad.</p>
-              <a className="quest-action" href={winner.link} rel="noreferrer" target="_blank">Open WhatsApp <ArrowRight size={18} /></a>
+              <p>Your place is saved. Kehad can contact you on WhatsApp. Keep this winning code for your records.</p>
+              <strong className="quest-answer">{winner.reference}</strong>
+              <button className="quest-action" onClick={() => dialog.current?.close()}>Done</button>
             </>
           ) : (
             <>

@@ -1,17 +1,18 @@
+import { Surface, Meadow } from "./Ground";
 import { cuboid } from "./blocks";
 import { Batch, Landscape, street, type Part } from "./Scenery";
 import { Door, Street, Entry } from "./Street";
-import { Car, Bicycle } from "./Vehicles";
-import { games } from "./Station";
+import { Car, Bicycle } from "../vehicles/Vehicles";
+import { games } from "../Station";
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { stopsExtra } from "./Station";
+import { stopsExtra } from "../Station";
 import { Suspense, lazy, useEffect } from "react";
 import { useTexture } from "@react-three/drei";
-import { projectImages } from "./data/projectImages";
+import { projectImages } from "../data/projectImages";
 import { Harbor } from "./Harbor";
-const Keyboard3D = lazy(() => import("./components/Interiors/SkillsInterior").then(m => ({ default: m.Keyboard3D })));
-import { Desk } from "./Desk";
+const Keyboard3D = lazy(() => import("../interiors/SkillsInterior").then(m => ({ default: m.Keyboard3D })));
+import { Desk } from "../Desk";
 import { memo, useMemo } from "react";
 import { Float } from "@react-three/drei";
 import * as T from "three";
@@ -134,7 +135,8 @@ export const District = memo(function District({
     <>
       <color attach="background" args={["#88dce0"]} />
       {box(0, -1, 9, 77, 1.8, 54, "#ffcc87")}
-      {box(0, -0.13, 9, 76, 0.18, 53, "#abd769")}
+      <Surface kind="lawn" position={[0, -.13, 9]} size={[76, .18, 53]} />
+      <Meadow />
       <Landscape />
       {[-32, 0, 32].map((x) => (
         <group key={x} position={[x, 0, 6]}>
@@ -148,7 +150,7 @@ export const District = memo(function District({
       ))}
       <Harbor />
       <Street />
-      {box(0, -1.05, -38, 250, 0.15, 218, "#44bfc9")}
+      <Surface kind="sea" position={[0, -1.05, -38]} size={[250, .15, 218]} />
       {[-1, 1].map((a) => (
         <group key={a}>
           {box(42.5 * a, -0.08, 30, 20, 0.2, 6, "#596071")}
@@ -207,7 +209,7 @@ export const District = memo(function District({
       ))}
       {[0, 12, 30].map((z) => (
         <group key={z} position={[0, 0, z]}>
-          {box(0, 0, 0, 70, 0.1, 6, "#596071")}
+          <Surface kind="road" position={[0, 0, 0]} size={[70, .1, 6]} />
         </group>
       ))}
       <Batch parts={benches} shadows />
@@ -349,10 +351,10 @@ export const Gallery = memo(function Gallery({
     </>
   );
 });
-import { HERO_BIO } from "./data/mansionsData";
+import { HERO_BIO } from "../data/mansionsData";
 
-import { PROJECTS } from "./data/projects";
-import { EXPERIENCES } from "./data/experiences";
+import { PROJECTS } from "../data/projects";
+import { EXPERIENCES } from "../data/experiences";
 
 const exhibits = [
   [HERO_BIO.name, "Full-stack + 3D", HERO_BIO.location.split(" (")[0]],

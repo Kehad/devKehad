@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { LocomotionMode } from "./types/testsprite";
+import type { LocomotionMode } from "../types/testsprite";
 
 function channel(key: string) {
   try {

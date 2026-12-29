@@ -10,7 +10,7 @@ import { DatabaseSync } from "node:sqlite";
 const file = join(mkdtempSync(join(tmpdir(), "kehad-quest-")), "fixture.sqlite");
 const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start",
   "-H", "127.0.0.1", "-p", "0"], {
-  env: { ...process.env, GIVEAWAY_DB: file, NO_COLOR: "1" },
+  env: { ...process.env, GIVEAWAY_DB: file, WHATSAPP_ACCESS_TOKEN: "", NO_COLOR: "1" },
   stdio: ["ignore", "pipe", "inherit"], windowsHide: true,
 });
 
@@ -53,7 +53,9 @@ async function run() {
     const first = await start();
     const { winner } = await first("08012345678");
     assert.equal(winner.rank, 1);
-    assert.ok(new URL(winner.link).searchParams.get("text").includes("+2348012345678"));
+    assert.match(winner.reference, /^[0-9A-F]{12}$/);
+    assert.ok(!("link" in winner) && !("phone" in winner));
+    assert.equal(db.prepare("SELECT phone FROM winners WHERE rank = 1").get().phone, "+2348012345678");
     assert.deepEqual((await first("08012345678")).winner, winner);
     assert.match((await (await start())("+234 801 234 5678")).message, /already/);
 
@@ -64,6 +66,7 @@ async function run() {
     assert.deepEqual((await post({ action: "start" })).data, { count: 5 });
     assert.deepEqual(await (await fetch(url)).json(), { count: 5 });
     assert.equal(db.prepare("SELECT count(DISTINCT phone) AS n FROM winners").get().n, 5);
+    assert.equal(db.prepare("SELECT count(*) AS n FROM notifications WHERE accepted IS NULL").get().n, 5);
     console.log("Passed invalid entry, replay, duplicate, simultaneous finish, five-place cap and public privacy checks.");
   } finally {
     db.close();

@@ -1,10 +1,11 @@
 import React, { useRef, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { AvatarGender } from "../../types/testsprite";
+import { AvatarGender } from "../types/testsprite";
 
 interface AvatarModelProps {
   gender: AvatarGender;
+  distant?: boolean;
   stroke?: React.MutableRefObject<number>;
   reach?: React.MutableRefObject<number>;
   pose?: "swimming" | "standing" | "walking" | "biking" | "driving";
@@ -38,6 +39,7 @@ function createSculptedLimb(
 
 export const AvatarModel: React.FC<AvatarModelProps> = ({
   gender = "male",
+  distant = false,
   stroke,
   reach,
   pose = "walking",
@@ -846,7 +848,7 @@ export const AvatarModel: React.FC<AvatarModelProps> = ({
                   material={mats.skin}
                   castShadow
                 >
-                  <sphereGeometry args={[0.115, 24, 24]} />
+                  <sphereGeometry args={[0.115, distant ? 12 : 24, distant ? 9 : 24]} />
                 </mesh>
                 {/* Sculpted Lower Jaw & Chin */}
                 <mesh
@@ -855,7 +857,7 @@ export const AvatarModel: React.FC<AvatarModelProps> = ({
                   material={mats.skin}
                   castShadow
                 >
-                  <sphereGeometry args={[0.088, 20, 20]} />
+                  <sphereGeometry args={[0.088, distant ? 12 : 20, distant ? 9 : 20]} />
                 </mesh>
 
                 {/* Ears */}
@@ -866,7 +868,7 @@ export const AvatarModel: React.FC<AvatarModelProps> = ({
                     scale={[0.45, 0.85, 0.6]}
                     material={mats.skin}
                   >
-                    <sphereGeometry args={[0.028, 12, 12]} />
+                    <sphereGeometry args={[0.028, distant ? 8 : 12, distant ? 6 : 12]} />
                   </mesh>
                 ))}
 
@@ -884,7 +886,7 @@ export const AvatarModel: React.FC<AvatarModelProps> = ({
                   <group key={sx} position={[sx * 0.04, 0.015, 0.095]}>
                     {/* Sclera */}
                     <mesh scale={[1.1, 0.78, 0.6]} material={mats.eyeWhite}>
-                      <sphereGeometry args={[0.016, 12, 12]} />
+                      <sphereGeometry args={[0.016, distant ? 8 : 12, distant ? 6 : 12]} />
                     </mesh>
                     {/* Iris */}
                     <mesh
@@ -892,7 +894,7 @@ export const AvatarModel: React.FC<AvatarModelProps> = ({
                       scale={[0.95, 0.95, 0.6]}
                       material={mats.iris}
                     >
-                      <sphereGeometry args={[0.009, 10, 10]} />
+                      <sphereGeometry args={[0.009, distant ? 8 : 10, distant ? 6 : 10]} />
                     </mesh>
                     {/* Eyebrow */}
                     <mesh
@@ -911,7 +913,7 @@ export const AvatarModel: React.FC<AvatarModelProps> = ({
                   scale={[1.25, 0.5, 0.6]}
                   material={mats.lip}
                 >
-                  <sphereGeometry args={[0.016, 12, 12]} />
+                  <sphereGeometry args={[0.016, distant ? 8 : 12, distant ? 6 : 12]} />
                 </mesh>
 
                 {/* Hair Styles */}
@@ -943,7 +945,7 @@ export const AvatarModel: React.FC<AvatarModelProps> = ({
                       scale={[1.1, 0.55, 0.8]}
                       material={mats.hair}
                     >
-                      <sphereGeometry args={[0.065, 16, 16]} />
+                      <sphereGeometry args={[0.065, distant ? 8 : 16, distant ? 6 : 16]} />
                     </mesh>
                   </group>
                 ) : (
@@ -974,7 +976,7 @@ export const AvatarModel: React.FC<AvatarModelProps> = ({
                       scale={[1.35, 0.65, 0.5]}
                       material={mats.hair}
                     >
-                      <sphereGeometry args={[0.062, 16, 16]} />
+                      <sphereGeometry args={[0.062, distant ? 8 : 16, distant ? 6 : 16]} />
                     </mesh>
                     {/* Flowing Back & Side Hair Strands */}
                     <group ref={hairBackRef} position={[0, 0.01, -0.04]}>
@@ -1010,14 +1012,14 @@ export const AvatarModel: React.FC<AvatarModelProps> = ({
             >
               {/* Shoulder Deltoid Cap */}
               <mesh material={armMat} castShadow>
-                <sphereGeometry args={[0.062, 16, 16]} />
+                <sphereGeometry args={[0.062, distant ? 8 : 16, distant ? 6 : 16]} />
               </mesh>
               <mesh geometry={geo.upperArmGeo} material={armMat} castShadow />
 
               {/* Elbow Joint */}
               <group ref={leftElbowRef} position={[0, -0.29, 0]}>
                 <mesh material={armMat} castShadow>
-                  <sphereGeometry args={[0.048, 14, 14]} />
+                  <sphereGeometry args={[0.048, distant ? 8 : 14, distant ? 6 : 14]} />
                 </mesh>
                 <mesh geometry={geo.forearmGeo} material={armMat} castShadow />
 
@@ -1029,7 +1031,7 @@ export const AvatarModel: React.FC<AvatarModelProps> = ({
                     material={mats.skin}
                     castShadow
                   >
-                    <sphereGeometry args={[0.042, 14, 14]} />
+                    <sphereGeometry args={[0.042, distant ? 8 : 14, distant ? 6 : 14]} />
                   </mesh>
                   {/* Thumb */}
                   <mesh
@@ -1037,7 +1039,7 @@ export const AvatarModel: React.FC<AvatarModelProps> = ({
                     rotation={[0.4, 0, -0.4]}
                     material={mats.skin}
                   >
-                    <capsuleGeometry args={[0.011, 0.025, 6, 8]} />
+                    <capsuleGeometry args={[0.011, 0.025, distant ? 2 : 6, 8]} />
                   </mesh>
 
                   {/* Female White Structured Handbag */}
@@ -1071,14 +1073,14 @@ export const AvatarModel: React.FC<AvatarModelProps> = ({
               position={[isFemale ? 0.2 : 0.23, 0.42, 0]}
             >
               <mesh material={armMat} castShadow>
-                <sphereGeometry args={[0.062, 16, 16]} />
+                <sphereGeometry args={[0.062, distant ? 8 : 16, distant ? 6 : 16]} />
               </mesh>
               <mesh geometry={geo.upperArmGeo} material={armMat} castShadow />
 
               {/* Elbow Joint */}
               <group ref={rightElbowRef} position={[0, -0.29, 0]}>
                 <mesh material={armMat} castShadow>
-                  <sphereGeometry args={[0.048, 14, 14]} />
+                  <sphereGeometry args={[0.048, distant ? 8 : 14, distant ? 6 : 14]} />
                 </mesh>
                 <mesh geometry={geo.forearmGeo} material={armMat} castShadow />
 
@@ -1090,14 +1092,14 @@ export const AvatarModel: React.FC<AvatarModelProps> = ({
                     material={mats.skin}
                     castShadow
                   >
-                    <sphereGeometry args={[0.042, 14, 14]} />
+                    <sphereGeometry args={[0.042, distant ? 8 : 14, distant ? 6 : 14]} />
                   </mesh>
                   <mesh
                     position={[-0.025, -0.025, 0.022]}
                     rotation={[0.4, 0, 0.4]}
                     material={mats.skin}
                   >
-                    <capsuleGeometry args={[0.011, 0.025, 6, 8]} />
+                    <capsuleGeometry args={[0.011, 0.025, distant ? 2 : 6, 8]} />
                   </mesh>
 
                   {/* Male Smartphone (Image 1) */}
@@ -1119,7 +1121,7 @@ export const AvatarModel: React.FC<AvatarModelProps> = ({
         {/* ================= LEFT LEG (Hip -> Thigh -> Knee -> Shin -> Ankle -> Shoe) ================= */}
         <group ref={leftThighRef} position={[-0.105, -0.06, 0]}>
           <mesh material={legMat} castShadow>
-            <sphereGeometry args={[0.092, 16, 16]} />
+            <sphereGeometry args={[0.092, distant ? 12 : 16, distant ? 9 : 16]} />
           </mesh>
           <mesh
             geometry={geo.thighGeo}
@@ -1131,7 +1133,7 @@ export const AvatarModel: React.FC<AvatarModelProps> = ({
           {/* Knee Joint */}
           <group ref={leftKneeRef} position={[0, -0.43, 0]}>
             <mesh material={legMat} castShadow>
-              <sphereGeometry args={[0.064, 16, 16]} />
+              <sphereGeometry args={[0.064, distant ? 8 : 16, distant ? 6 : 16]} />
             </mesh>
             <mesh
               geometry={geo.shinGeo}
@@ -1143,7 +1145,7 @@ export const AvatarModel: React.FC<AvatarModelProps> = ({
             {/* Ankle & Sculpted Shoe */}
             <group ref={leftAnkleRef} position={[0, -0.4, 0]}>
               <mesh material={shoeMat} castShadow>
-                <sphereGeometry args={[0.048, 12, 12]} />
+                <sphereGeometry args={[0.048, distant ? 8 : 12, distant ? 6 : 12]} />
               </mesh>
               <mesh
                 position={[0, -0.02, 0.04]}
@@ -1163,7 +1165,7 @@ export const AvatarModel: React.FC<AvatarModelProps> = ({
         {/* ================= RIGHT LEG (Hip -> Thigh -> Knee -> Shin -> Ankle -> Shoe) ================= */}
         <group ref={rightThighRef} position={[0.105, -0.06, 0]}>
           <mesh material={legMat} castShadow>
-            <sphereGeometry args={[0.092, 16, 16]} />
+            <sphereGeometry args={[0.092, distant ? 12 : 16, distant ? 9 : 16]} />
           </mesh>
           <mesh
             geometry={geo.thighGeo}
@@ -1175,7 +1177,7 @@ export const AvatarModel: React.FC<AvatarModelProps> = ({
           {/* Knee Joint */}
           <group ref={rightKneeRef} position={[0, -0.43, 0]}>
             <mesh material={legMat} castShadow>
-              <sphereGeometry args={[0.064, 16, 16]} />
+              <sphereGeometry args={[0.064, distant ? 8 : 16, distant ? 6 : 16]} />
             </mesh>
             <mesh
               geometry={geo.shinGeo}
@@ -1187,7 +1189,7 @@ export const AvatarModel: React.FC<AvatarModelProps> = ({
             {/* Ankle & Sculpted Shoe */}
             <group ref={rightAnkleRef} position={[0, -0.4, 0]}>
               <mesh material={shoeMat} castShadow>
-                <sphereGeometry args={[0.048, 12, 12]} />
+                <sphereGeometry args={[0.048, distant ? 8 : 12, distant ? 6 : 12]} />
               </mesh>
               <mesh
                 position={[0, -0.02, 0.04]}

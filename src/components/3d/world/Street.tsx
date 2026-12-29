@@ -1,10 +1,11 @@
 import { Batch, type Part } from "./Scenery";
 import { cuboid } from "./blocks";
+import { Crowd, vendors } from "../characters/Crowd";
 import { memo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Group, MathUtils, Vector3 } from "three";
-import { AvatarModel } from "./components/Characters/AvatarModel";
-import type { PlayerCustomization } from "./types/testsprite";
+import { AvatarModel } from "../characters/AvatarModel";
+import type { PlayerCustomization } from "../types/testsprite";
 
 export type Entry = {
   index: number;
@@ -69,6 +70,7 @@ export function Arrival({
   finish: () => void;
   action: () => void;
 }) {
+  const [cameraTarget] = useState(() => new Vector3());
   const elapsed = useRef(0),
     reach = useRef(0),
     body = useRef<Group>(null!);
@@ -100,7 +102,7 @@ export function Arrival({
     if (speed !== gait) set(gait);
     const k = 1 - Math.exp(-dt * 5);
     camera.position.lerp(
-      new Vector3(
+      cameraTarget.set(
         entry.x + 1.45,
         2.73,
         entry.z + Math.max(6.6, (5 * size.height) / size.width),
@@ -115,83 +117,6 @@ export function Arrival({
   return (
     <group ref={body}>
       <AvatarModel {...config} speed={speed} pose="walking" reach={reach} />
-    </group>
-  );
-}
-
-function Neighbor({
-  x,
-  z,
-  yaw,
-  shirt,
-  walk = 0,
-  play = false,
-}: {
-  x: number;
-  z: number;
-  yaw: number;
-  shirt: string;
-  walk?: number;
-  play?: boolean;
-}) {
-  const body = useRef<Group>(null!),
-    arms = useRef<Group>(null!),
-    legs = useRef<Group>(null!);
-  useFrame(({ clock }) => {
-    const t = clock.elapsedTime + x;
-    const step = Math.sin(t * 7);
-    const b = body.current;
-    b.position.y =
-      0.09 +
-      (walk
-        ? 0.045 * Math.abs(step)
-        : play
-          ? 0.12 * Math.abs(Math.sin(3 * t))
-          : 0);
-    if (walk) {
-      b.position.x = x + walk * Math.sin(t * 0.32);
-      b.rotation.y = Math.cos(t * 0.32) > 0 ? Math.PI / 2 : -Math.PI / 2;
-    } else b.rotation.y = yaw + 0.12 * Math.sin(t * 2);
-    arms.current.children.forEach((a, i) => {
-      a.rotation.x = walk
-        ? (i ? 1 : -1) * step * 0.58
-        : -0.45 - (i ? 0.55 : 0.23) * Math.sin(t * 3) - (play ? 0.85 : 0.3);
-    });
-    legs.current.children.forEach(
-      (l, i) => (l.rotation.x = walk ? (i ? -1 : 1) * step * 0.54 : 0),
-    );
-  });
-  const skin = x % 2 ? "#965334" : "#d99463";
-  return (
-    <group
-      position={[x, 0.09, z]}
-      ref={body}
-      rotation={[0, yaw, 0]}
-      scale={play ? 0.78 : 1}
-    >
-      <Batch shadows receiveShadow={false} parts={[
-        [0, 1, 0, 0.49, 0.62, 0.33, shirt],
-        [0, 1.57, 0, 0.42, 0.45, 0.4, skin],
-        [0, 1.81, -0.04, 0.48, 0.18, 0.47, "#392336"],
-        [-0.1, 1.58, 0.21, 0.05, 0.05, 0.02, "#192731"],
-        [0.1, 1.58, 0.21, 0.05, 0.05, 0.02, "#192731"],
-      ]} />
-      <group ref={arms}>
-        {[-1, 1].map((a) => (
-          <group key={a} position={[a * 0.32, 1.24, 0]}>
-            {block(0, -0.14, 0, 0.15, 0.29, 0.22, shirt)}
-            {block(0, -0.4, 0, 0.14, 0.3, 0.16, skin)}
-          </group>
-        ))}
-      </group>
-      <group ref={legs}>
-        {[-1, 1].map((a) => (
-          <group key={a} position={[a * 0.135, 0.72, 0]}>
-            {block(0, -0.31, 0, 0.22, 0.64, 0.26, "#263653")}
-            {block(0, -0.65, 0.05, 0.22, 0.12, 0.36, "#fff3cb")}
-          </group>
-        ))}
-      </group>
     </group>
   );
 }
@@ -212,8 +137,6 @@ for (let i = 0; i < 9; i++) {
 function Vendor({ x, z }: { x: number; z: number }) {
   return (
     <group position={[x, 0, z]}>
-      <Neighbor x={0} z={-0.83} shirt="#ff663c" yaw={0} />
-      <Neighbor x={1} z={1.24} shirt="#894bb4" yaw={3.4} />
       <Batch parts={stall} shadows receiveShadow={false} />
       <Batch parts={produce} leaves />
     </group>
@@ -224,30 +147,21 @@ export const Street = memo(function Street() {
   useFrame(({ clock }) => {
     const t = clock.elapsedTime * 1.8;
     ball.current.position.set(
-      15 + 1.8 * Math.sin(t),
-      1 + 1.35 * Math.cos(t) ** 2,
+      15 + 1.54 * Math.sin(t),
+      1.04 + 1.35 * Math.cos(t) ** 2,
       6,
     );
   });
   return (
     <>
-      <Neighbor x={-19} z={4.9} yaw={1.2} shirt="#fa8852" />
-      <Neighbor x={-17.5} z={5.3} yaw={-1.9} shirt="#4e67be" />
-      <Neighbor x={-18} z={6.5} yaw={3.4} shirt="#fff0bb" />
-      <Neighbor x={13} z={6} yaw={1.57} shirt="#28a7ca" play />
-      <Neighbor x={17} z={6} yaw={-1.57} shirt="#f24938" play />
+      <Crowd />
       <group ref={ball}>
         <mesh>
           <icosahedronGeometry args={[0.25, 1]} />
           <meshStandardMaterial color="#ff8422" />
         </mesh>
       </group>
-      <Neighbor x={-15} z={-3.42} yaw={0} walk={8} shirt="#19b49d" />
-      <Neighbor x={17} z={-3.42} yaw={0} walk={9} shirt="#fc6875" />
-      <Neighbor x={10} z={15.9} yaw={0} walk={8} shirt="#637cca" />
-      <Vendor x={-28.2} z={-3.58} />
-      <Vendor x={-11} z={15.96} />
-      <Vendor x={4} z={6} />
+      {vendors.map(([x, z]) => <Vendor key={x} x={x} z={z} />)}
     </>
   );
 });

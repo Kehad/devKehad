@@ -18,6 +18,13 @@ Both views reference the same images under `public/projects`.
 Edit the combined app under `src`. The original Vite folders are independent snapshots
 and are unnecessary for building or deploying this app.
 
+## Working on the portfolio
+
+- The home page uses `2d/main.js` for startup, `2d/scripts` for section interactions and `2d/giveaway` for Portfolio Quest.
+- In `src/components/3d`, edit the streets and scenery under `world`, people and dialogue under `characters`, and room views under `interiors`. The camera follows the driver in `App.tsx`. Resolution and depth effects live under `rendering`.
+- On foot, tap a nearby resident or press T. Wave back or visit their stop. Escape ends the conversation. C cycles through follow, close and overhead views.
+- Smaller screens, touch devices and devices with four or fewer logical cores use smaller shadow maps and omit depth blur. On larger devices close views and conversations use background blur while the frame budget allows.
+
 ## Optional Spotify setup
 
 Copy `.env.example` to `.env.local` if needed. Supply the public client ID and register the
@@ -39,8 +46,25 @@ Repeat on an idle machine and check on real phones for GPU and thermal behavior.
 
 - The keyboard at `/#skills` uses the device's English speech synthesis. The speaker key mutes speech and clicks. Enter opens Projects.
 - At `/#giveaway` the server checks all three games when someone presses Finish quest. Each attempt lasts 30 minutes. The first five correct finishes win in database submission order. Each normalized number and winning browser session gets at most one place.
-- Nigerian mobile numbers can use the local format. International numbers need a country code. There is no SMS verification. Check the WhatsApp sender against the winning number and code before awarding a prize.
-- The winner opens a prefilled message and presses Send in WhatsApp. The server records the win even if they leave before sending. That browser can reopen its link for seven days if cookies are retained.
+- Nigerian mobile numbers can use the local format. International numbers need a country code. There is no SMS verification. Verify the winning number and reference before awarding a prize.
+- A finish saves both the winner and the notification in one SQLite transaction. The winner sees their rank and reference. They never have to open WhatsApp.
 - Use one Node deployment with a persistent, private, writable disk. Set `GIVEAWAY_DB` to a persistent file outside the public directory. The default is `.data/giveaway.sqlite`. Ephemeral storage or replicas with separate files cannot maintain a single winners list.
 - On the server, run `node --env-file-if-exists=.env.local scripts/giveaway-winners.mjs` in a private terminal to check ranks, phone numbers, reference codes and UTC finish times. Keep these records private and delete them when prize fulfillment is complete. For a new giveaway, configure a new database path and restart the site.
 - After `npm run build`, run `node scripts/check-giveaway.mjs` for a concurrency test with a temporary database and synthetic entries.
+
+## Automatic WhatsApp alerts
+
+Use a WhatsApp Business Cloud API sender separate from the receiving account (+2347089336246).
+Create an approved template with three positional body parameters in this order, for example
+"Portfolio Quest winner {{1}} registered {{2}}. Reference {{3}}." The values are rank, international phone number and reference.
+
+Configure the following **server-only** values in your deployment or local `.env.local`, then restart Next.js.
+
+- `WHATSAPP_PHONE_NUMBER_ID` is the business sender's numeric ID.
+- `WHATSAPP_ACCESS_TOKEN` is the sender's token with messaging permission.
+- `WHATSAPP_WINNER_TEMPLATE` is the approved template name.
+- Match `WHATSAPP_TEMPLATE_LANGUAGE` to the approved locale and `WHATSAPP_GRAPH_VERSION` to your Graph API version. Defaults are in `.env.example`.
+
+The worker runs after the response, retries with backoff on an always-on server and resumes on the first giveaway request after a restart. Without credentials the records stay pending. Check the private winners command for status. Accepted means the API returned a message ID, not a delivery receipt. An ambiguous timeout can cause a repeated alert. Match by reference. Old wins from before this feature are not queued retroactively.
+
+Run `node --experimental-strip-types scripts/check-notifications.mjs` for an offline simulation of transient failure and retry. It never contacts WhatsApp.

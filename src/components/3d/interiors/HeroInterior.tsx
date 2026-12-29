@@ -10,7 +10,7 @@ import {
   BookOpen,
   Compass,
 } from 'lucide-react';
-import { HERO_BIO } from '../../data/mansionsData';
+import { HERO_BIO } from '../data/mansionsData';
 
 interface HeroInteriorProps {
   onExit: () => void;
