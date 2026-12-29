@@ -7,11 +7,12 @@
 export const DEFAULT_CLIENT_ID = process.env.NEXT_PUBLIC_SPOTIFY_CLIENT_ID || '';
 
 // Storage identifier keys configured via environment (.env) with safe defaults
-const SPOTIFY_CLIENT_ID_STORAGE_KEY = process.env.NEXT_PUBLIC_SPOTIFY_CLIENT_ID_KEY || 'kehad_spotify_client_id';
-const SPOTIFY_ACCESS_TOKEN_KEY = process.env.NEXT_PUBLIC_SPOTIFY_ACCESS_TOKEN_KEY || 'kehad_spotify_access_token';
-const SPOTIFY_REFRESH_TOKEN_KEY = process.env.NEXT_PUBLIC_SPOTIFY_REFRESH_TOKEN_KEY || 'kehad_spotify_refresh_token';
-const SPOTIFY_EXPIRES_AT_KEY = process.env.NEXT_PUBLIC_SPOTIFY_EXPIRES_AT_KEY || 'kehad_spotify_expires_at';
-const SPOTIFY_VERIFIER_KEY = process.env.NEXT_PUBLIC_SPOTIFY_VERIFIER_KEY || 'kehad_spotify_verifier';
+const SPOTIFY_CLIENT_ID_STORAGE_KEY = process.env.NEXT_PUBLIC_SPOTIFY_CLIENT_ID_KEY 
+const SPOTIFY_CLIENT_SECRET = process.env.NEXT_PUBLIC_SPOTIFY_CLIENT_SECRET
+const SPOTIFY_ACCESS_TOKEN_KEY = process.env.NEXT_PUBLIC_SPOTIFY_ACCESS_TOKEN_KEY 
+const SPOTIFY_REFRESH_TOKEN_KEY = process.env.NEXT_PUBLIC_SPOTIFY_REFRESH_TOKEN_KEY 
+const SPOTIFY_EXPIRES_AT_KEY = process.env.NEXT_PUBLIC_SPOTIFY_EXPIRES_AT_KEY 
+const SPOTIFY_VERIFIER_KEY = process.env.NEXT_PUBLIC_SPOTIFY_VERIFIER_KEY
 
 export const getClientId = () => {
   return localStorage.getItem(SPOTIFY_CLIENT_ID_STORAGE_KEY) || DEFAULT_CLIENT_ID;
