@@ -316,12 +316,19 @@ export const getClientId = () => {
   return clientId;
 };
 
+console.log(process.env.NEXT_PUBLIC_SPOTIFY_CLIENT_ID)
+console.log(process.env.NEXT_PUBLIC_SPOTIFY_REDIRECT_URI)
+
 export const isSpotifyConfigured = () => {
+  console.log(process.env.NEXT_PUBLIC_SPOTIFY_CLIENT_ID);
+  console.log(process.env.NEXT_PUBLIC_SPOTIFY_REDIRECT_URI);
   return Boolean(
     process.env.NEXT_PUBLIC_SPOTIFY_CLIENT_ID &&
     process.env.NEXT_PUBLIC_SPOTIFY_REDIRECT_URI
   );
 };
+const isSpo = isSpotifyConfigured()
+console.log(isSpo)
 
 const getRedirectUri = () => {
   const redirectUri =
